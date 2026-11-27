@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "generated_on": "2026-11-21",
+  "source": "materials/kaomoji",
+  "max_codepoints": 16,
+  "emoji_free": true,
+  "total": 21019,
+  "taxonomy": [
+    {
+      "id": "happy",
+      "name_zh": "开心",
+      "app_emotion": "happy",
+      "count": 4327,
+      "file": "categories/happy.json"
+    },
+    {
+      "id": "cute",
+      "name_zh": "卖萌",
+      "app_emotion": "cute",
+      "count": 4611,
+      "file": "categories/cute.json"
+    },
+    {
+      "id": "love",
+      "name_zh": "喜欢",
+      "app_emotion": "cute",
+      "count": 739,
+      "file": "categories/love.json"
+    },
+    {
+      "id": "shy",
+      "name_zh": "害羞",
+      "app_emotion": "cute",
+      "count": 2155,
+      "file": "categories/shy.json"
+    },
+    {
+      "id": "angry",
+      "name_zh": "生气",
+      "app_emotion": "angry",
+      "count": 2234,
+      "file": "categories/angry.json"
+    },
+    {
+      "id": "sad",
+      "name_zh": "难过",
+      "app_emotion": "sad",
+      "count": 1434,
+      "file": "categories/sad.json"
+    },
+    {
+      "id": "tired",
+      "name_zh": "累困",
+      "app_emotion": "tired",
+      "count": 716,
+      "file": "categories/tired.json"
+    },
+    {
+      "id": "speechless",
+      "name_zh": "无语",
+      "app_emotion": "speechless",
+      "count": 1315,
+      "file": "categories/speechless.json"
+    },
+    {
+      "id": "surprised",
+      "name_zh": "惊讶",
+      "app_emotion": "surprised",
+      "count": 799,
+      "file": "categories/surprised.json"
+    },
+    {
+      "id": "fear",
+      "name_zh": "害怕",
+      "app_emotion": "sad",
+      "count": 296,
+      "file": "categories/fear.json"
+    },
+    {
+      "id": "pain",
+      "name_zh": "痛苦",
+      "app_emotion": "sad",
+      "count": 212,
+      "file": "categories/pain.json"
+    },
+    {
+      "id": "neutral",
+      "name_zh": "日常",
+      "app_emotion": "neutral",
+      "count": 2181,
+      "file": "categories/neutral.json"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "enabled": true,
+  "debug_log": false,
+  "meow_token": "喵",
+  "separator": " ",
+  "insert_mode": "before_terminal",
+  "terminal_chars": "。！？!?…～~.",
+  "terminal_max_chars": 4,
+  "max_scan_chars": 200,
+  "max_sentence_chars": 60,
+  "min_cjk_chars": 3,
+  "min_cjk_ratio": 0.35,
+  "paste_burst_chars": 8,
+  "terminal_fallback_ms": 400,
+  "idle_fallback_ms": 600,
+  "recent_applied_ttl_ms": 5000,
+  "recent_applied_limit": 16,
+  "voice": {
+    "enabled": true,
+    "return_append_delay_ms": 350,
+    "result_max_chars": 120,
+    "record_max_ms": 15000
+  },
+  "allow_in_search": false,
+  "blocked_packages": [
+    "com.termux",
+    "com.termux.api",
+    "com.microsoft.vscode"
+  ],
+  "gate": {
+    "command_prefix_chars": "/!#>",
+    "mention_pattern": "@[A-Za-z_][A-Za-z0-9_]*"
+  },
+  "emotion": {
+    "kaomoji_min_confidence": 0.6,
+    "neutral_max_confidence": 0.35,
+    "weights": {
+      "question_punct": 0.6,
+      "exclamation_punct": 0.3,
+      "ellipsis_punct": 0.7,
+      "tilde_punct": 0.6,
+      "repeated_exclamation_intensity": 0.2,
+      "repeated_exclamation_cap": 0.4,
+      "interjection": 0.2,
+      "intensifier_intensity": 0.15,
+      "intensifier_top_bonus": 0.2,
+      "repeat_char_emotion": 0.2,
+      "repeat_char_intensity": 0.15,
+      "repeat_char_min_run": 3,
+      "short_sentence_max": 6,
+      "short_sentence_cute_bonus": 0.2,
+      "long_sentence_chars": 30,
+      "long_sentence_confidence_factor": 0.85
+    },
+    "interjections": [
+      "啦",
+      "呀",
+      "呢",
+      "嘛",
+      "哦",
+      "唔",
+      "诶",
+      "唉",
+      "哎",
+      "哼",
+      "咧",
+      "咯",
+      "嗷",
+      "呜呜",
+      "啊啊"
+    ],
+    "lexicon": [
+      {"words": ["好耶", "绝了", "太棒了"], "emotion": "happy", "weight": 1.0},
+      {"words": ["烦", "气死", "讨厌", "凭什么"], "emotion": "angry", "weight": 1.0},
+      {"words": ["累", "困", "撑不住", "干不动"], "emotion": "tired", "weight": 1.0},
+      {"words": ["呜呜", "难过", "想哭"], "emotion": "sad", "weight": 1.0},
+      {"words": ["无语", "离谱", "服了", "随便吧"], "emotion": "speechless", "weight": 1.0},
+      {"words": ["真的假的", "不会吧"], "emotion": "surprised", "weight": 1.0},
+      {"words": ["要抱抱", "陪我", "好不好嘛"], "emotion": "cute", "weight": 1.0},
+      {"words": ["喜欢你", "爱你", "心动"], "emotion": "cute", "mood": "love", "weight": 1.0},
+      {"words": ["害羞", "脸红", "不好意思"], "emotion": "cute", "mood": "shy", "weight": 1.0},
+      {"words": ["害怕", "吓死", "好怕"], "emotion": "sad", "mood": "fear", "weight": 1.0},
+      {"words": ["疼", "痛", "好痛"], "emotion": "sad", "mood": "pain", "weight": 1.0},
+      {"words": ["心情不错"], "emotion": "happy", "weight": 1.0},
+      {"words": ["连续加班"], "emotion": "tired", "weight": 1.0}
+    ],
+    "intensifiers": ["真的", "超级", "特别", "太", "巨", "非常"],
+    "modifiers": {
+      "negators": ["不", "没", "没有", "别", "未", "无", "不用", "不想", "不要", "不是", "没什么"],
+      "non_negation_phrases": ["不得不", "不好意思", "不得了", "差不多", "不但", "不错", "不仅", "不断", "不同", "不少"],
+      "negation_scope_chars": 3,
+      "quote_markers": ["他说", "她说", "据说", "听说", "传说", "别人说", "都说", "告诉我", "问我", "我妈说", "我爸说", "老板说", "领导说", "同事说", "朋友说", "人家说"],
+      "substring_exclusions": ["麻烦"]
+    },
+    "topic_words": [
+      {"words": ["会议", "开会", "加班", "上班", "通勤"], "emotion": "tired", "weight": 0.8}
+    ],
+    "english_patterns": [
+      {"words": ["!!!"], "emotion": "happy", "weight": 0.6},
+      {"words": ["???"], "emotion": "surprised", "weight": 0.6},
+      {"words": ["T_T"], "emotion": "sad", "weight": 0.8},
+      {"words": ["QAQ"], "emotion": "sad", "weight": 0.8},
+      {"words": ["hhh"], "emotion": "happy", "weight": 0.4}
+    ]
+  },
+  "kaomoji_library": {
+    "enabled": false,
+    "index_asset": "mneko/kaomoji/index.json"
+  },
+  "kaomoji": {
+    "happy": ["(＾▽＾)"],
+    "cute": ["(｡･ω･｡)"],
+    "love": ["(づ￣ ³￣)づ"],
+    "shy": ["(〃▽〃)"],
+    "angry": ["(￣^￣)"],
+    "sad": ["(；ω；)"],
+    "fear": ["(゜ロ゜)"],
+    "pain": ["(>_<)"],
+    "tired": ["(－_－) zzZ"],
+    "speechless": ["(￣▽￣)\""],
+    "surprised": ["(⊙o⊙)"],
+    "neutral": ["(・ω・)", "(´ω｀)"]
+  }
+}

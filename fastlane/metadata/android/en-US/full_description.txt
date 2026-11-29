@@ -1,1 +1,9 @@
-<p>Trime is originally a frontend of open-source Android Traditional Chinese IME, based on RIME input method framework and written in Java/Kotlin with JNI. It is designed to protect the native language of various local dialects of Chinese and is a universal shape-based and phonetic-based input method platform.</p>
+<p>Mneko is built on the open-source Rime input method engine. Typing and decoding happen entirely on the device: the app requests no network permission and your input never leaves it.</p>
+<p>When you commit a sentence, Mneko appends a meow and then a kaomoji chosen from the sentence's mood. A 12-class emotion model runs locally, with the rule engine as fallback, so every sentence gets a fitting ending.</p>
+<p>Highlights:</p>
+<ul>
+<li>Offline by design: no INTERNET permission, no analytics, no ads, no remote config</li>
+<li>Mood-aware kaomoji: local model plus rule fallback, works without a network</li>
+<li>Rime inside: schemas, dictionaries and themes stay compatible with the Rime ecosystem</li>
+<li>Quiet UI: no extra overlays, hints or status-bar changes</li>
+</ul>

@@ -37,7 +37,7 @@ Describe features of this pull request
 6. PR will be merged by rebase upstream base
 
 #### Daily build
-Login and download artifact at https://github.com/osfans/trime/actions
+Login and download the artifact from the Actions page of this repository.
 
 #### Additional Info
 

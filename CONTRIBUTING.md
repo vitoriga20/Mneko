@@ -27,13 +27,12 @@ Please read and follow our [Code of Conduct][coc].
 ## <a name="question"></a> Got a Question or Problem?
 
 Do not open issues for general support questions as we want to keep GitHub issues for bug reports and feature requests.
-Instead, we recommend using QQ or Tieba.
 
 To save your and our time, we will systematically close all issues that are requests for general support and redirect people to community.
 
 ## <a name="issue"></a> Found a Bug?
 
-If you find a bug in the source code, you can help us by [submitting an issue](#submit-issue) to our [GitHub Repository][github].
+If you find a bug in the source code, you can help us by [submitting an issue](#submit-issue) to this repository's issue tracker.
 Even better, you can [submit a Pull Request](#submit-pr) with a fix.
 
 
@@ -68,20 +67,20 @@ We understand that sometimes it might be hard to extract essential bits of code 
 
 Unfortunately, we are not able to investigate / fix bugs without a minimal reproduction, so if we don't hear back from you, we are going to close an issue that doesn't have enough info to be reproduced.
 
-You can file new issues by selecting from our [new issue templates](https://github.com/osfans/trime/issues/new/choose) and filling out the issue template.
+You can file new issues by selecting from the new issue templates in this repository and filling out the issue template.
 
 
 ### <a name="submit-pr"></a> Submitting a Pull Request (PR)
 
 Before you submit your Pull Request (PR) consider the following guidelines:
 
-1. Search [GitHub](https://github.com/osfans/trime/pulls) for an open or closed PR that relates to your submission.
+1. Search the pull requests of this repository for an open or closed PR that relates to your submission.
    You don't want to duplicate existing efforts.
 
 2. Be sure that an issue describes the problem you're fixing, or documents the design for the feature you'd like to add.
    Discussing the design upfront helps to ensure that we're ready to accept your work.
 
-3. [Fork](https://docs.github.com/en/github/getting-started-with-github/fork-a-repo) the osfans/trime repo.
+3. [Fork](https://docs.github.com/en/github/getting-started-with-github/fork-a-repo) this repository.
 
 4. In your forked repository, make your changes in a new git branch:
 
@@ -314,5 +313,4 @@ The content of the commit message body should contain:
 - a clear description of the reason for reverting the commit message.
 
 [coc]: CODE_OF_CONDUCT.md
-[github]: https://github.com/osfans/trime
 [commit-message-format]: https://docs.google.com/document/d/1QrDFcIiPjSLDn3EL15IJygNPiHORgU1_OOAqWjiDU5Y/edit#

@@ -1,1 +1,1 @@
-Trime, Rime Input Method Engine for Android
+Mneko: a local-first Rime input method that ends every sentence with a meow

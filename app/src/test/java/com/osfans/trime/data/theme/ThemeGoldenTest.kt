@@ -106,7 +106,7 @@ class ThemeGoldenTest :
 
             When("the whole file is decoded") {
                 Then("theme header and style scalars are preserved") {
-                    theme.name shouldBe "預設"
+                    theme.name shouldBe "预设"
                     val style = theme.style
                     style.candidateTextSize shouldBe 22f
                     style.keyHeight shouldBe 44
@@ -115,7 +115,7 @@ class ThemeGoldenTest :
 
                 Then("color schemes and preset keys are decoded") {
                     theme.presetColorSchemes.size shouldBe 37
-                    theme.presetKeys.size shouldBe 106
+                    theme.presetKeys.size shouldBe 102
                     val brightnessDown = theme.presetKeys.getValue("BRIGHTNESS_DOWN")
                     brightnessDown.label shouldBe "亮度-"
                     brightnessDown.send shouldBe "BRIGHTNESS_DOWN"
@@ -129,7 +129,7 @@ class ThemeGoldenTest :
                     theme.presetKeyboards shouldContainKey "array30"
 
                     val default = theme.presetKeyboards.getValue("default")
-                    default.name shouldBe "預設40鍵"
+                    default.name shouldBe "预设40键"
                     default.width shouldBe 10f
                     default.height shouldBe 44f
                     default.lock shouldBe true

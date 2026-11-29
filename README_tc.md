@@ -4,44 +4,26 @@ SPDX-FileCopyrightText: 2015 - 2024 Rime community
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# 同文 Android 輸入法平臺
+# 喵語（Mneko）
 
-![build](https://github.com/osfans/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
+基於 Rime 引擎的 Android 輸入法：確認一句話時，句尾補上一個「喵」，並按這句話的情緒追加一個顏文字。
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub release](https://img.shields.io/github/release/osfans/trime.svg)](https://github.com/osfans/trime/releases)
-[![F-Droid release](https://img.shields.io/f-droid/v/com.osfans.trime.svg)](https://f-droid.org/packages/com.osfans.trime)
-[![Latest build](https://img.shields.io/github/last-commit/osfans/trime.svg)](http://osfans.github.io/trime/)
 
 [English](README.md) | [简体中文](README_sc.md) | 繁體中文
 
 ## 關於
 
-源於開源的[注音倉頡輸入法]前端，基於著名的 [RIME] 輸入法框架，使用 JNI 的 C 語言和 Android 的 Java/Kotlin 語言書寫，旨在保護漢語各地方言母語，音碼、形碼通用的輸入法平臺。
+喵語（Mneko）是一款端側離線的 Android 輸入法。輸入、解碼與情緒辨識全部在本地完成：不申請 `INTERNET` 權限，不接入統計、廣告或遠端配置，輸入內容不會離開裝置。
 
-[查看文檔](https://github.com/osfans/trime/wiki)
+- **完全離線**：無網路權限，無遠端配置。
+- **情緒顏文字**：內建 12 類情緒模型，按句挑選匹配的顏文字，規則引擎兜底。
+- **Rime 內核**：方案、詞庫與 `.trime.yaml` 主題沿用 Rime 生態。
+- **輕量介面**：不新增浮層、提示或狀態列變化。
 
-## 下載
+## 隱私
 
-- 穩定版 <br>
-  [<img alt='Get it on F-Droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' height='80px'/>](https://f-droid.org/packages/com.osfans.trime)
-  [<img alt='Google Play 立即下載' src='https://play.google.com/intl/en_us/badges/images/generic/zh-tw_badge_web_generic.png' height='80px'/>](https://play.google.com/store/apps/details?id=com.osfans.trime)
-
-- 每夜版 [點選下載](https://github.com/osfans/trime/releases/tag/nightly)
-
-- 測試版 [點選下載](https://github.com/osfans/trime/actions)
-
-- 配置文件 [rimerc](https://github.com/Bambooin/rimerc)
-
-## 沿革
-
-TRIME 是 Tongwen RIME 或是 ThaeRvInputMEthod 的縮寫:
-
-- 最初，輸入法是寫給[泰如拼音](http://taerv.nguyoeh.com/ime/)（tae5 rv2）的，中文名為“泰如輸入法”;
-- 然後，添加了吳語等方言碼錶，做成了一個輸入法平臺，更名為“漢字方言輸入法”;
-- 後來，相容了五筆、兩筆等形碼，在太空衛士、徵羽的建議下，更名為“[同文輸入法平臺 2.x](https://github.com/osfans/trime-legacy)”。寓意音碼形碼同臺，方言官話同文。
-- 之後，藉助 JNI 技術，享受了 [librime](https://github.com/rime/librime) 的成果，升級為“同文輸入法平臺 3.x”，簡稱“同文輸入法”。
-
-現在歡迎你前來[貢獻](CONTRIBUTING.md) ～！
+喵語不申請 `INTERNET` 權限。輸入文字、情緒模型與顏文字庫都保存在裝置本地，不上傳任何內容，也不收集使用統計。
 
 ## 開發入門
 
@@ -74,7 +56,7 @@ TRIME 是 Tongwen RIME 或是 ThaeRvInputMEthod 的縮寫:
 #### 1. 克隆此專案並拉取所有子模組。
 
 ```sh
-git clone git@github.com:osfans/trime.git
+git clone https://github.com/vitoriga20/Mneko.git
 git submodule update --init --recursive
 # 可以使用部分克隆節省時間
 git submodule update --init --recursive --filter=blob:none
@@ -129,14 +111,8 @@ Target "boost_log_setup" links to target "Boost::coroutine" but the target was n
 
 ## 鳴謝
 
-- 開發：[osfans](https://github.com/osfans)
-- 貢獻：[boboIqiqi](https://github.com/boboIqiqi)、[Bambooin](https://github.com/Bambooin)、[senchi96](https://github.com/senchi96)、[heiher](https://github.com/heiher)、[abay](https://github.com/a342191555)、[iovxw](https://github.com/iovxw)、[huyz-git](https://github.com/huyz-git)、[tumuyan](https://github.com/tumuyan)、[WhiredPlanck](https://github.com/WhiredPlanck)、[nopdan](https://github.com/nopdan)......
-- [維基](https://github.com/osfans/trime/wiki)：[xiaoqun2016](https://github.com/xiaoqun2016)、[boboIqiqi](https://github.com/boboIqiqi)......
-- 翻譯：天真可愛的滿滿（繁體中文）、點解（英文）......
-- 鍵盤：天真可愛的滿滿、皛筱曉小笨魚、吳琛 11、熊貓阿 Bo、默默ㄇㄛ ˋ......
-- 捐贈：[Releases](https://github.com/osfans/trime/releases) 中的“打賞”實時更新
-- 社群：在 [Issues](https://github.com/osfans/trime/issues)、[QQ 群 (811142286)](https://jq.qq.com/?_wv=1027&k=AXdR80HN)、[QQ 群 (224230445)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pg_q7UVumWYLq1Rk8kIAqkK1xGt64VnX&authKey=04m9l7OBO5H5vgrEL8IbpsmtnptWM60xy%2FUwYCfyvw9VcRhe8zRzAS1ezoemZdFr&noverify=0&group_code=224230445)、[貼吧](http://tieba.baidu.com/f?kw=rime)、[Google Play](https://play.google.com/store/apps/details?id=com.osfans.trime)、[Telegram](https://t.me/trime_dev) 中反饋意見的網友
-- 專案：[RIME]、[OpenCC]、[注音倉頡輸入法]等開源專案
+- [Trime](https://github.com/osfans/trime) 與 Rime 社群：本專案的輸入法架構、建置體系、內建主題與詞庫均源自該專案，上游貢獻者名單保留在 `AUTHORS`。
+- [RIME](https://rime.im)、[OpenCC](https://github.com/BYVoid/OpenCC) 以及下文列出的其他開源庫。
 
 ## 第三方庫
 

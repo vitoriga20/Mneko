@@ -4,44 +4,26 @@ SPDX-FileCopyrightText: 2015 - 2024 Rime community
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# 同文 Android 输入法平台
+# 喵语（Mneko）
 
-![build](https://github.com/osfans/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
+基于 Rime 引擎的 Android 输入法：确认一句话时，句尾补上一个「喵」，并按这句话的情绪追加一个颜文字。
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub release](https://img.shields.io/github/release/osfans/trime.svg)](https://github.com/osfans/trime/releases)
-[![F-Droid release](https://img.shields.io/f-droid/v/com.osfans.trime.svg)](https://f-droid.org/packages/com.osfans.trime)
-[![Latest build](https://img.shields.io/github/last-commit/osfans/trime.svg)](http://osfans.github.io/trime/)
 
 [English](README.md) | 简体中文 | [繁體中文](README_tc.md)
 
 ## 关于
 
-源于开源的[注音仓颉输入法]前端，基于著名的 [RIME] 输入法框架，使用 JNI 的 C 语言和 Android 的 Java/Kotlin 语言书写，旨在保护汉语各地方言母语，音码、形码通用的输入法平台。
+喵语（Mneko）是一款端侧离线的 Android 输入法。输入、解码与情绪识别全部在本地完成：不申请 `INTERNET` 权限，不接入统计、广告或远程配置，输入内容不会离开设备。
 
-[查看文档](https://github.com/osfans/trime/wiki)
+- **完全离线**：无网络权限，无远程配置。
+- **情绪颜文字**：内置 12 类情绪模型，按句挑选匹配的颜文字，规则引擎兜底。
+- **Rime 内核**：方案、词库与 `.trime.yaml` 主题沿用 Rime 生态。
+- **轻量界面**：不新增浮层、提示或状态栏变化。
 
-## 下载
+## 隐私
 
-- 稳定版 <br>
-  [<img alt='Get it on F-Droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' height='80px'/>](https://f-droid.org/packages/com.osfans.trime)
-  [<img alt='Google Play 立即下载' src='https://play.google.com/intl/en_us/badges/images/generic/zh-cn_badge_web_generic.png' height='80px'/>](https://play.google.com/store/apps/details?id=com.osfans.trime)
-
-- 每夜版 [点击下载](https://github.com/osfans/trime/releases/tag/nightly)
-
-- 测试版 [点击下载](https://github.com/osfans/trime/actions)
-
-- 配置文档 [rimerc](https://github.com/Bambooin/rimerc)
-
-## 沿革
-
-TRIME 是 Tongwen RIME 或是 ThaeRvInputMEthod 的缩写:
-
-- 最初，输入法是写给[泰如拼音](http://taerv.nguyoeh.com/ime/)（tae5 rv2）的，中文名为“泰如输入法”;
-- 然后，添加了吴语等方言码表，做成了一个输入法平台，更名为“汉字方言输入法”;
-- 后来，兼容了五笔、两笔等形码，在太空卫士、征羽的建议下，更名为“[同文输入法平台 2.x](https://github.com/osfans/trime-legacy)”。寓意音码形码同台，方言官话同文。
-- 之后，借助 JNI 技术，享受了 [librime](https://github.com/rime/librime) 的成果，升级为“同文输入法平台 3.x”，简称“同文输入法”。
-
-现在欢迎你前来[贡献](CONTRIBUTING.md) ～！
+喵语不申请 `INTERNET` 权限。输入文本、情绪模型与颜文字库都保存在设备本地，不上传任何内容，也不收集使用统计。
 
 ## 开发入门
 
@@ -74,7 +56,7 @@ TRIME 是 Tongwen RIME 或是 ThaeRvInputMEthod 的缩写:
 #### 1. 克隆此项目并拉取所有子模块。
 
 ```sh
-git clone git@github.com:osfans/trime.git
+git clone https://github.com/vitoriga20/Mneko.git
 git submodule update --init --recursive
 # 可以使用部分克隆节约时间
 git submodule update --init --recursive --filter=blob:none
@@ -127,16 +109,25 @@ Target "boost_log_setup" links to target "Boost::coroutine" but the target was n
 4. 检查是否有 PR/issue 与你的问题相关。 如果有的话，尝试他们的解决方案。
 5. 如果以上方法都不工作，你可以提一个 issue 来寻求帮助(可选)。
 
+## 实现说明
+
+喵语的输入法内核来自 Trime，并在其提交路径上增加了一层静默后处理：确认一句话时，在句尾追加「喵」，并按本地情绪识别追加一个由 ASCII/标点拼成的颜文字。
+
+- 完全离线：不申请 `INTERNET`，不接入统计、广告或远程配置。
+- 零感知 UI：不新增浮层、提示、振动或状态栏变化。
+- 不修改 librime/C++、词库与方案 YAML；实现位于 `app/src/main/java/com/osfans/trime/mneko/`。
+- 唯一配置源：`app/src/main/assets/mneko/mneko_config.json`（说明见 `docs/config.md`）。
+- 情绪细分为 12 类：`happy/cute/love/shy/angry/sad/fear/pain/tired/speechless/surprised/neutral`；8 类粗情绪继续负责阈值。
+- 内置情绪模型：纯 Kotlin 字符 2-3 gram TF-IDF + Softmax 回归，权重在 `assets/mneko/emotion/model.json`，模型为主、规则兜底。
+- 内置颜文字材料库：`app/src/main/assets/mneko/kaomoji/`（12 类细分类，启动时并入配置精选；清单见 `index.json`）。
+- 接入锚点与取舍：`docs/anchor.md`、`docs/decisions.md`；验收记录：`docs/acceptance.md`；模型说明：`materials/emotion_model/README.md`。
+
+本项目以 **GPL-3.0-or-later** 发布（见 `LICENSE`）。
+
 ## 鸣谢
 
-- 开发：[osfans](https://github.com/osfans)
-- 贡献：[boboIqiqi](https://github.com/boboIqiqi)、[Bambooin](https://github.com/Bambooin)、[senchi96](https://github.com/senchi96)、[heiher](https://github.com/heiher)、[abay](https://github.com/a342191555)、[iovxw](https://github.com/iovxw)、[huyz-git](https://github.com/huyz-git)、[tumuyan](https://github.com/tumuyan)、[WhiredPlanck](https://github.com/WhiredPlanck)、[nopdan](https://github.com/nopdan)......
-- [维基](https://github.com/osfans/trime/wiki)：[xiaoqun2016](https://github.com/xiaoqun2016)、[boboIqiqi](https://github.com/boboIqiqi)......
-- 翻译：天真可爱的满满（繁体中文）、点解（英文）......
-- 键盘：天真可爱的满满、皛筱晓小笨鱼、吴琛 11、熊猫阿 Bo、默默ㄇㄛ ˋ......
-- 捐赠：[Releases](https://github.com/osfans/trime/releases) 中的“打赏”实时更新
-- 社区：在 [Issues](https://github.com/osfans/trime/issues)、[QQ 群 (811142286)](https://jq.qq.com/?_wv=1027&k=AXdR80HN)、[QQ 群 (224230445)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pg_q7UVumWYLq1Rk8kIAqkK1xGt64VnX&authKey=04m9l7OBO5H5vgrEL8IbpsmtnptWM60xy%2FUwYCfyvw9VcRhe8zRzAS1ezoemZdFr&noverify=0&group_code=224230445)、[Google Play](https://play.google.com/store/apps/details?id=com.osfans.trime)、[贴吧](http://tieba.baidu.com/f?kw=rime)、[Telegram](https://t.me/trime_dev) 中反馈意见的网友
-- 项目：[RIME]、[OpenCC]、[注音仓颉输入法]等开源项目
+- [Trime](https://github.com/osfans/trime) 与 Rime 社区：本项目的输入法架构、构建体系、内置主题与词库均源自该项目，上游贡献者名单保留在 `AUTHORS`。
+- [RIME](https://rime.im)、[OpenCC](https://github.com/BYVoid/OpenCC) 以及下文列出的其他开源库。
 
 ## 第三方库
 

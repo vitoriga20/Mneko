@@ -4,49 +4,34 @@ SPDX-FileCopyrightText: 2015 - 2024 Rime community
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# Trime
+# 喵语 (Mneko)
 
-Rime IME for Android
+An Android input method built on the Rime engine: every sentence you commit ends with a meow, followed by a kaomoji chosen from its mood.
 
-![build](https://github.com/osfans/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub release](https://img.shields.io/github/release/osfans/trime.svg)](https://github.com/osfans/trime/releases)
-[![F-Droid release](https://img.shields.io/f-droid/v/com.osfans.trime.svg)](https://f-droid.org/packages/com.osfans.trime)
-[![Latest build](https://img.shields.io/github/last-commit/osfans/trime.svg)](http://osfans.github.io/trime/)
 
 English | [简体中文](README_sc.md) | [繁體中文](README_tc.md)
 
 ## About
 
-Trime is originally a frontend of open-source [Android Traditional Chinese IME], based on [RIME] input method framework and written in Java/Kotlin with JNI. It is designed to protect the native language of various local dialects of Chinese and is a universal shape-based and phonetic-based input method platform.
+喵语 (Mneko) is a local-first Android input method. Typing, decoding and mood classification all run on the device: the app requests no `INTERNET` permission, ships no analytics, and never sends your input anywhere.
 
-[Documentation](https://github.com/osfans/trime/wiki)
+- **Offline by design** — no network permission, no remote config.
+- **Mood-aware kaomoji** — a 12-class emotion model picks a matching kaomoji for each sentence, with the rule engine as fallback.
+- **Rime inside** — schemas, dictionaries and `.trime.yaml` themes stay compatible with the Rime ecosystem.
+- **Quiet UI** — no extra overlays, hints or status-bar changes.
 
-## Download
+## Privacy
 
-- Stable Channel <br>
-  [<img alt='Get it on F-Droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' height='80px'/>](https://f-droid.org/packages/com.osfans.trime)
-  [<img alt='Google Play Download Now' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png' height='80px'/>](https://play.google.com/store/apps/details?id=com.osfans.trime)
+喵语 does not request the `INTERNET` permission. Input text, the mood model and the kaomoji library stay on the device; nothing is uploaded and no usage statistics are collected.
 
-- Nightly Channel [Download](https://github.com/osfans/trime/releases/tag/nightly)
+## Builds
 
-- Canary Channel [Download](https://github.com/osfans/trime/actions)
+Builds are produced from this repository. See the developer instructions below.
 
-- Configurations [rimerc](https://github.com/Bambooin/rimerc)
+## Attribution
 
-## History
-
-TRIME is the abbreviation of _Tongwen RIME_ or _ThaeRv Input Method_.
-
-From the beginning, TRIME was written for TaeRv Pinyin, and named _TaeRv Input Method (泰如输入法)_.
-
-Then, we created an input method platform with some code tables, such as Wu dialect (吴语). We renamed it to _Chinese Character Dialect Input Method (汉字方言输入法)_.
-
-Later, it supports Wubi and Liangbi and other shape-based input method, we branded it [_Tongwen Input Method Platform 2.0 (同文输入法平台 2.0)_](https://github.com/osfans/trime-legacy), which implies that the phonetic-based and shape-based input method on one platform, while dialects and Mandrain share one kind of characters.
-
-Benefit from the [librime](https://github.com/rime/librime) project by JNI, we are now in version 3.0 of TRIME aka _Tongwen Input Method (同文输入法)_.
-
-Your are now welcome to [contribution](CONTRIBUTING.md) ~ !
+喵语 is a derivative work of [Trime](https://github.com/osfans/trime), the Android frontend of [RIME](https://rime.im), licensed under **GPL-3.0-or-later**. Upstream copyright notices are preserved in every source file, in `LICENSE` and in `AUTHORS`; the Rime-based input architecture, the built-in themes and the bundled libraries come from that project. 喵语 itself is released under the same license.
 
 ## Getting Started for developer
 
@@ -79,7 +64,7 @@ If you cannot or wouldn't like to enable anything, it doesn't matter. Copying wi
 #### 1. Clone this project and fetch all submodules:
 
 ```sh
-git clone git@github.com:osfans/trime.git
+git clone https://github.com/vitoriga20/Mneko.git
 git submodule update --init --recursive
 # use partial clone to save time
 git submodule update --init --recursive --filter=blob:none
@@ -134,14 +119,8 @@ Other issues:
 
 ## Acknowledgments
 
-- Developer: [osfans](https://github.com/osfans)
-- Contributors: [boboIqiqi](https://github.com/boboIqiqi)、[Bambooin](https://github.com/Bambooin)、[senchi96](https://github.com/senchi96)、[heiher](https://github.com/heiher)、[abay](https://github.com/a342191555)、[iovxw](https://github.com/iovxw)、[huyz-git](https://github.com/huyz-git)、[tumuyan](https://github.com/tumuyan)、[WhiredPlanck](https://github.com/WhiredPlanck)、[nopdan](https://github.com/nopdan)...
-- [Wiki Editors](https://github.com/osfans/trime/wiki): [xiaoqun2016](https://github.com/xiaoqun2016)、[boboIqiqi](https://github.com/boboIqiqi)...
-- Translators: 天真可爱的满满 (Chinese Traditional), 点解 (English) ...
-- Keyboard Designers: 天真可爱的满满、皛筱晓小笨鱼、吴琛 11、熊猫阿 Bo、默默ㄇㄛ ˋ...
-- Donations: See QR Code in [Releases](https://github.com/osfans/trime/releases)
-- Community: Netizens who feedback in [Issues](https://github.com/osfans/trime/issues)、[QQ Group (811142286)](https://jq.qq.com/?_wv=1027&k=AXdR80HN)、[QQ Group (224230445)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pg_q7UVumWYLq1Rk8kIAqkK1xGt64VnX&authKey=04m9l7OBO5H5vgrEL8IbpsmtnptWM60xy%2FUwYCfyvw9VcRhe8zRzAS1ezoemZdFr&noverify=0&group_code=224230445)、[Tieba](http://tieba.baidu.com/f?kw=rime)、[Google Play](https://play.google.com/store/apps/details?id=com.osfans.trime)、[Telegram](https://t.me/trime_dev)...
-- Projects: [RIME]、[OpenCC]、[Android Traditional Chinese IME] and so on.
+- [Trime](https://github.com/osfans/trime) and the Rime community — the input method architecture, build system, built-in themes and dictionaries this project is derived from. The full upstream contributor list is kept in `AUTHORS`.
+- [RIME](https://rime.im), [OpenCC](https://github.com/BYVoid/OpenCC) and the other libraries listed below.
 
 ## Third Party Libraries
 

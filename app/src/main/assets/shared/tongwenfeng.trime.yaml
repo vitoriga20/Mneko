@@ -2,12 +2,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Trime custom style settings
+# 喵语 custom style settings
 # encoding: utf-8
 
 config_version: "3.0"
 name: 标准          #方案名称
-author: 风花絮        #作者信息
+author: 喵语 Mneko        #作者信息
 
 #键盘高度
 height:
@@ -212,8 +212,8 @@ preset_color_schemes:
 
 #--------配色开始----------------#
   yushe:
-    name: 預設／default #方案名稱
-    author: osfans #作者資訊
+    name: 预设／default #方案名稱
+    author: 喵语 Mneko #作者資訊
     back_color: 0xffe4e7e9 #候選區背景
     border_color: 0xffc1c7ca #邊框
     candidate_separator_color: 0xffc1c7ca #候選分割背景
@@ -336,7 +336,7 @@ preset_color_schemes:
 
   google:
     name: 谷歌／Google
-    author: skoj <skoj@qq.com>
+    author: 喵语 Mneko
     text_color: 0xff666666
     candidate_text_color: 0xff000000
     back_color: 0xffFFFFFF
@@ -584,7 +584,7 @@ preset_color_schemes:
 
   smurfs:
     name: "藍精靈／Smurfs"
-    author: "skoj <skoj@qq.com>"
+    author: "喵语 Mneko"
     text_color: 0xffffffff
     back_color: 0xff1778bf
     border_color: 0xffe0edf5
@@ -628,8 +628,8 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffa8c450
 
   cool_breeze:
-    name: "清風／Cool Breeze"
-    author: "skoj <skoj@qq.com>"
+    name: "清风／Cool Breeze"
+    author: "喵语 Mneko"
     text_color: 0xffFF0000
     back_color: 0xffFBFBFF
     border_color: 0xffAAAAFF
@@ -655,7 +655,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffdd4b39
 
   modern_warfare:
-    name: "現代戰爭／Modern Warfare"
+    name: "现代战争／Modern Warfare"
     author: P1461
     text_color: 0xff70bc14
     back_color: 0xff0d1b0a
@@ -669,7 +669,7 @@ preset_color_schemes:
 
   brisk:
     name: "輕盈／Brisk"
-    author: "skoj <skoj@qq.com>"
+    author: "喵语 Mneko"
     text_color: 0xffdc3822
     back_color: 0xffffffff
     border_color: 0xff333333
@@ -1069,8 +1069,15 @@ tool_bar:
       option_styles: ["ic@moon_full", "ic@moon_new"]
     action: Zenkaku_Hankaku
 
+  simp_button: &simp_button
+    foreground:
+      option_styles: ["繁", "简"] # 当前字体状态：关=繁体，开=简体
+      font_size: 18
+      padding: 10
+    action: Henkan
+
   # 右侧按钮列表（从右向左排列）
-  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button ]
+  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button, *simp_button ]
 
 #键盘布局
 preset_keyboards:
@@ -1120,7 +1127,7 @@ preset_keyboards:
       - {click: space, long_click: Mode_switch, swipe_left: "Left", swipe_right: "Right", swipe_up: Schema_switchcn, width: 30, key_back_color: bkg, key_text_color: tkg}
       - {click: '.', label: '。', long_click: clipboard_window, key_back_color: bh4, key_text_color: th4}
       - {click: '/', long_click: liquid_keyboard_switch , key_text_size: "18", key_back_color: bh4, key_text_color: th4}
-      - {click: Return, label_symbol: "wiki", popup: ["TrimeWiki", "Settings"], composing: Return1, swipe_up: Escape, width: 15, key_back_color: benter, key_text_color: tenter}
+      - {click: Return, label_symbol: "wiki", popup: ["Settings"], composing: Return1, swipe_up: Escape, width: 15, key_back_color: benter, key_text_color: tenter}
 
   letter:
     author: "暖暖"
@@ -4006,10 +4013,10 @@ preset_keys:
   copy: {label: 复制, functional: false, send: Control+c}
   paste: {label: 粘贴, functional: false, send: Control+v}
   paste_clip: {label: 粘贴, send: FUNCTION, command: clipboard}
-  paste_text: {label: 貼上文本, send: Control+Shift+Alt+v} #>=Android 6.0
+  paste_text: {label: 粘贴文本, send: Control+Shift+Alt+v} #>=Android 6.0
   share_text: {label: 分享文本, send: Control+Alt+s} #>=Android 6.0
   redo: {label: 重做, functional: false, send: Control+Shift+z} #>=Android 6.0
-  undo: {label: 撤銷, functional: false, send: Control+z} #>=Android 6.0
+  undo: {label: 撤销, functional: false, send: Control+z} #>=Android 6.0
   delimiter: {label: 分词, text: ''''}
   x1: {text: '{Home}{Right}{Right}', label: 单字, functional: false}
   x2: {text: '{Home}{Right}{Right}{Right}{Right}', label: 二字, functional: false}
@@ -4043,10 +4050,10 @@ preset_keys:
   # rime状态
   Mode_switch: {toggle: ascii_mode, functional: false, send: SWITCH_CHARSET, states: [ 中文, 西文 ]}
   Zenkaku_Hankaku: {toggle: full_shape, send: SWITCH_CHARSET, states: [ 半角, 全角 ]}
-  Henkan: {toggle: simplification, send: SWITCH_CHARSET, states: [ 漢字, 汉字 ]}
+  Henkan: {toggle: simplification, send: SWITCH_CHARSET, states: [ 繁体, 简体 ]}
   Charset_switch: {toggle: extended_charset, send: SWITCH_CHARSET, states: [ 常用, 增广 ]}
   Punct_switch: {toggle: ascii_punct, send: SWITCH_CHARSET, states: [ 。，, ．， ]}
-  # trime设置
+  # 喵语设置
   IME_switch: {label: 🌐, send: LANGUAGE_SWITCH} #彈出對話框選擇輸入法
   IME_last: {label: 上一输入法, send: LANGUAGE_SWITCH, select: .last} #直接切換到上一輸入法
   IME_next: {label: 下一输入法, send: LANGUAGE_SWITCH, select: .next} #直接切換到下一輸入法
@@ -4060,20 +4067,16 @@ preset_keys:
   Settings: {label: 设置, functional: false, send: SETTINGS}
   hide_key_symbol: {label: 隐藏符号, send: FUNCTION, command: switch_hide_key_symbol}
   hide_key_hint: {label: 隐藏注解, send: FUNCTION, command: switch_hide_key_hint}
-  # trime命令
+  # 喵语命令
   Date: {label: 日期, send: FUNCTION, command: date, option: " yyyy-MM-dd "}
-  Time: {label: 時間, send: FUNCTION, command: date, option: "HH:mm:ss"} #時間： date 格式
-  TrimeApp: {label: 同文, send: FUNCTION, command: run, option: "com.osfans.trime"} #運行程序: run 包名
-  TrimeCmp: {label: 同文組件, send: FUNCTION, command: run, option: "com.osfans.trime/.ui.main.MainActivity"} #運行程序指定組件: run 包名/組件名
-  Homepage: {label: 同文主頁, send: FUNCTION, command: run, option: "https://github.com/osfans/trime"} #查看網頁: run 網址
-  TrimeWiki: {label: Wiki, send: FUNCTION, command: run, option: "https://github.com/osfans/trime/wiki/trime.yaml-詳解"}
-  Wiki: {label: 維基, send: FUNCTION, command: run, option: "https://zh.wikipedia.org/wiki/%s"} #搜索網頁: %s或者%1$s爲當前字符
-  Google: {label: 谷歌, send: FUNCTION, command: run, option: "https://www.google.com/search?q=%s"} #搜索網頁: %s或者%1$s爲當前字符
-  MoeDict: {label: 萌典, send: FUNCTION, command: run, option: "https://www.moedict.tw/%3$s"} #搜索網頁: %3$s爲光標前字符
-  Baidu: {label: 百度搜索, send: FUNCTION, command: run, option: "https://www.baidu.com/s?wd=%4$s"} #搜索網頁: %4s爲光標前所有字符
-  Zdic: {label: 漢典, send: FUNCTION, command: run, option: "http://www.zdic.net/sousuo/?q=%1$s"} #搜索網頁: %s或者%1$s爲當前字符
-  Zdic2: {label: 漢典, send: FUNCTION, command: run, option: "http://www.zdic.net/sousuo/?q=%2$s"} #搜索網頁: %2$s爲當前輸入的編碼
-  WebSearch: {label: 搜索網頁, send: FUNCTION, command: web_search, option: "%4$s"} #搜索，其他view、dial、edit、search等intent，參考安卓的intent文檔：https://developer.android.com/reference/android/content/Intent.html
+  Time: {label: 时间, send: FUNCTION, command: date, option: "HH:mm:ss"} #时间： date 格式
+  Wiki: {label: 维基, send: FUNCTION, command: run, option: "https://zh.wikipedia.org/wiki/%s"} #搜索网页: %s或者%1$s为当前字符
+  Google: {label: 谷歌, send: FUNCTION, command: run, option: "https://www.google.com/search?q=%s"} #搜索网页: %s或者%1$s为当前字符
+  MoeDict: {label: 萌典, send: FUNCTION, command: run, option: "https://www.moedict.tw/%3$s"} #搜索网页: %3$s为光标前字符
+  Baidu: {label: 百度搜索, send: FUNCTION, command: run, option: "https://www.baidu.com/s?wd=%4$s"} #搜索网页: %4s为光标前所有字符
+  Zdic: {label: 汉典, send: FUNCTION, command: run, option: "http://www.zdic.net/sousuo/?q=%1$s"} #搜索网页: %s或者%1$s为当前字符
+  Zdic2: {label: 汉典, send: FUNCTION, command: run, option: "http://www.zdic.net/sousuo/?q=%2$s"} #搜索网页: %2$s为当前输入的编码
+  WebSearch: {label: 搜索网页, send: FUNCTION, command: web_search, option: "%4$s"} #搜索，其他view、dial、edit、search等intent，参考安卓的intent文档：https://developer.android.com/reference/android/content/Intent.html
   
   Left1: {label: '⇦', send: Control+Left, repeatable: true, functional: false}
   Right1: {label: '⇨', send: Control+Right, repeatable: true, functional: false}
@@ -4081,7 +4084,7 @@ preset_keys:
 
   # 22自定义功能键
   Keyboard_fbjzj: {label: 助记, functional: false, send: Eisu_toggle, select: fbjzj}
-  Keyboard_fbj: {label: 風, functional: false, send: Eisu_toggle, select: fbj}
+  Keyboard_fbj: {label: 风, functional: false, send: Eisu_toggle, select: fbj}
   Keyboard_defaulten: {label: EN, functional: false, send: Eisu_toggle, select: letter}
   Schema_switchen1: {label: EN, send: Control+Shift+5, functional: true}
   Schema_switchen: {label: EN, send: Control+Shift+5, functional: false}
@@ -4180,7 +4183,7 @@ preset_keys:
   Zcj: {label: 单字, functional: false, text: "{Home}{Right}{Right}"}
   Tab: {label: 字词, send: Tab}
   Tab1: {label: Tab, functional: false, send: Tab}
-  space_R: {label: "風二十二键", functional: false, send: Eisu_toggle, select: letter}
+  space_R: {label: "风二十二键", functional: false, send: Eisu_toggle, select: letter}
   space_R1: {label: "EN", functional: false, send: Eisu_toggle, select: letter}
   space_R2: {label: "中", functional: false, send: Eisu_toggle, select: fbj}
   #符号

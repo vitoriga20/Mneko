@@ -1,0 +1,24 @@
+name: Mneko CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Hardcode scan
+        run: python3 tools/check_hardcode.py
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon

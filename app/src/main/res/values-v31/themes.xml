@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2015 - 2025 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<resources>
+    <!--
+    Android 12+ 系统级 SplashScreen 先于窗口出现。
+    这里把系统闪屏压成纯品牌水蓝、不绘制系统图标，
+    从而与随后的 mneko_splash_window 无缝衔接，
+    避免系统默认图标盖在猫娘举牌图上。
+    -->
+    <style name="Theme.TrimeAppTheme.Launcher">
+        <item name="android:windowSplashScreenBackground">@color/mneko_brand_aqua</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowBackground">@drawable/mneko_splash_window</item>
+    </style>
+</resources>

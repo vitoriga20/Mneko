@@ -15,4 +15,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </style>
 
     <style name="Theme.DialogTheme" parent="@android:style/Theme.DeviceDefault.Light.Dialog" />
+
+    <!-- 仅主界面使用：冷启动时以品牌水蓝 + 猫娘举牌图作为首屏底色 -->
+    <style name="Theme.TrimeAppTheme.Launcher">
+        <item name="android:windowBackground">@drawable/mneko_splash_window</item>
+    </style>
 </resources>

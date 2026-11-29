@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2015 - 2025 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<resources>
+    <!-- 喵语品牌水蓝：图标底色与启动页背景的唯一来源 -->
+    <color name="mneko_brand_aqua">#1FB8CC</color>
+</resources>

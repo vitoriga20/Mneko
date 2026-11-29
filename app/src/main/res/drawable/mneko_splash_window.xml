@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2015 - 2025 Rime community
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<!-- 冷启动首屏：品牌水蓝铺底，猫娘举牌图标居中 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/mneko_brand_aqua" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/mneko_splash" />
+    </item>
+</layer-list>

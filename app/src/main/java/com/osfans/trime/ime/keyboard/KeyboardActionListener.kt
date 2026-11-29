@@ -18,6 +18,12 @@ interface KeyboardActionListener {
     fun onAction(action: KeyAction)
 
     /**
+     * Called when the gesture that produced [action] finishes（手指抬起或手势取消）。
+     * 默认空实现；只有需要配对处理按下/释放的按键（如长按语音）才关心该回调。
+     */
+    fun onActionReleased(action: KeyAction) {}
+
+    /**
      * Send a key press to the listener.
      *
      * @param keyEventCode this is the key that was pressed

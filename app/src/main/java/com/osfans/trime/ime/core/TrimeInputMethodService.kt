@@ -7,6 +7,7 @@ package com.osfans.trime.ime.core
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -49,6 +50,8 @@ import com.osfans.trime.data.theme.ThemeManager
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.composition.CandidatesView
 import com.osfans.trime.ime.keyboard.InputFeedbackManager
+import com.osfans.trime.mneko.MnekoRuntime
+import com.osfans.trime.mneko.MnekoVoiceEngine
 import com.osfans.trime.receiver.RimeIntentReceiver
 import com.osfans.trime.util.any
 import com.osfans.trime.util.findSectionFrom
@@ -89,6 +92,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         }
     }
     private val rimeIntentReceiver = RimeIntentReceiver()
+
+    private lateinit var mneko: MnekoRuntime
+    private lateinit var voiceEngine: MnekoVoiceEngine
 
     private var lastCommittedText: String = ""
 
@@ -182,6 +188,16 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     override fun onCreate() {
         rime = RimeDaemon.createSession(javaClass.name)
+        mneko =
+            MnekoRuntime(
+                service = this,
+                asciiModeProvider = { rime.run { statusCached.isAsciiMode } },
+                assetsProvider = { assets },
+                textCommitter = { commitText(it) },
+                isComposingProvider = { rime.run { statusCached.isComposing } },
+            )
+        mneko.start()
+        voiceEngine = MnekoVoiceEngine(this, mneko)
         lifecycleScope.launch {
             jobs.consumeEach { it.join() }
         }
@@ -331,6 +347,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onDestroy() {
+        voiceEngine.cancel()
         InputFeedbackManager.destroy()
         inputView = null
         recreateInputViewPrefs.forEach {
@@ -346,12 +363,26 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     private fun handleReturnKey() {
         val info = currentInputEditorInfo
+        mneko.onConfirmEnter()
         val action = EditorEnterAction.resolve(info.inputType, info.imeOptions, info.actionId, info.actionLabel)
         if (action == null) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         } else {
             currentInputConnection.performEditorAction(action)
         }
+    }
+
+    /**
+     * 语音输入入口：端侧离线识别，长按空格开始录音，
+     * 松手结束并上屏，识别结果经喵语自动追加。
+     */
+    fun startVoiceInput() {
+        voiceEngine.toggle()
+    }
+
+    /** 长按结束时停止录音并结算。 */
+    fun stopVoiceInput() {
+        voiceEngine.stop()
     }
 
     /**
@@ -538,6 +569,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     ) {
         composingText = ""
         Timber.d("onStartInput: restarting=$restarting")
+        mneko.onEditorStarted(attribute)
         val isNullType = attribute.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_NULL
         postRimeJob {
             if (restarting) {
@@ -568,6 +600,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         restarting: Boolean,
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
+        mneko.onInputViewStarted(attribute)
         InputFeedbackManager.startInput()
         postRimeJob {
             updateRimeOption(this)
@@ -591,6 +624,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
+        voiceEngine.cancel()
+        mneko.onFinishInput(finishingInput)
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
         candidatesView?.dismissCandidateActionMenu()
@@ -603,6 +638,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         postRimeJob {
             clearComposition()
         }
+        mneko.onEditorFinished()
         InputFeedbackManager.finishInput()
     }
 
@@ -618,6 +654,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         lastCommittedText = text
         composingText = ""
         InputFeedbackManager.textCommitSpeak(text)
+        mneko.onTextCommitted(text)
     }
 
     /**

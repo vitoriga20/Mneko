@@ -293,7 +293,11 @@ class Key(
         label.isNotEmpty() &&
             keyAction == click &&
             !keyActions.containsKey(KeyBehavior.ASCII) &&
-            !rime.run { statusCached }.let { it.isAsciiMode || it.isAsciiPunct } -> label
+            !rime.run { statusCached }.let { it.isAsciiMode || it.isAsciiPunct } ->
+            LabelScript.display(
+                label,
+                runCatching { rime.run { statusCached }.isSimplified }.getOrDefault(true),
+            )
 
         else -> keyAction!!.getLabel(parent) // 中文狀態顯示標籤
     }

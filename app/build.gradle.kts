@@ -163,6 +163,12 @@ dependencies {
     implementation(libs.splitties.views.recyclerview)
     implementation(libs.aboutlibraries.core)
     implementation(libs.iconics.core)
+    implementation(libs.vosk.android) {
+        artifact { type = "aar" }
+    }
+    implementation(libs.jna) {
+        artifact { type = "aar" }
+    }
     implementation(libs.community.material.typeface) {
         artifact { type = "aar" }
     }

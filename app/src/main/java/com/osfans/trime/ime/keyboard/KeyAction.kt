@@ -140,7 +140,7 @@ class KeyAction(
             val asciiMode = rime.run { statusCached }.isAsciiMode
             val composing = rime.run { statusCached }.isComposing
             if (!hookShiftNum && !composing && code in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) {
-                return adjustCase(shiftLabel, keyboard)
+                return scripted(adjustCase(shiftLabel, keyboard))
             }
             if (!hookShiftSymbol &&
                 // TODO: 判断中英模式仅能正确处理已配置映射的符号，对于未配置映射的符号，即使在中文模式下也能上屏 Shift 切换的符号。
@@ -151,13 +151,23 @@ class KeyAction(
                         code == KeyEvent.KEYCODE_PERIOD
                     )
             ) {
-                return adjustCase(shiftLabel, keyboard)
+                return scripted(adjustCase(shiftLabel, keyboard))
             }
         }
         // 仅在为空格键且 label 为空时才去查询 schema 名称，先检查键码以减少无谓计算
         val displayLabel = takeIf { code == KeyEvent.KEYCODE_SPACE && label.isEmpty() }?.let { getSpaceKeySchemaName() } ?: label
-        return adjustCase(displayLabel, keyboard)
+        return scripted(adjustCase(displayLabel, keyboard))
     }
+
+    /**
+     * 简体方案原样显示；繁体方案把中文文案统一转成繁体。
+     * Rime 会话不可用时按简体处理，避免影响键盘绘制。
+     */
+    private fun scripted(text: String): String =
+        LabelScript.display(
+            text,
+            runCatching { rime.run { statusCached }.isSimplified }.getOrDefault(true),
+        )
 
     fun getText(keyboard: Keyboard): String {
         ensureLabels()

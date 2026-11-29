@@ -101,6 +101,9 @@ class KeyView(
                 } else if (isRepeatable) {
                     key.getAction(KeyBehavior.CLICK)?.let { processKeyAction(it, KeyBehavior.CLICK) }
                 }
+                if (!hasPopup) {
+                    key.getAction(KeyBehavior.LONG_CLICK)?.let { keyboardActionListener.onActionReleased(it) }
+                }
             } else {
                 when (behavior) {
                     KeyBehavior.CLICK -> {
@@ -174,6 +177,7 @@ class KeyView(
         }
 
         onCancel = {
+            key.getAction(KeyBehavior.LONG_CLICK)?.let { keyboardActionListener.onActionReleased(it) }
             deletedTextBuffer.clear()
             setPressedState(false)
             dismissPopupPreview()

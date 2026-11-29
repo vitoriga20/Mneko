@@ -23,6 +23,7 @@ import com.osfans.trime.data.db.CollectionHelper
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.ThemeManager
+import com.osfans.trime.ime.keyboard.LabelScript
 import com.osfans.trime.receiver.RimeIntentReceiver
 import com.osfans.trime.ui.main.LogActivity
 import com.osfans.trime.util.isNightMode
@@ -188,6 +189,8 @@ class TrimeApplication : Application() {
             }
             registerBroadcastReceiver()
             startWorkManager()
+            // 后台预载键盘文案的简繁词表，避免首次绘制时同步读盘
+            Thread { LabelScript.preload() }.start()
         } catch (e: Exception) {
             e.fillInStackTrace()
             return

@@ -37,6 +37,9 @@ EMOJI_RANGES = [
     (0xFE00, 0xFE0F),
     (0x1F3FB, 0x1F3FF),
 ]
+# 颜文字常用的排版装饰符号，非 Emoji；与 KaomojiRules.DECORATIVE_SYMBOLS、
+# materials/kaomoji/tools/collect.py 的 DECORATIVE_SYMBOLS 保持一致。
+DECORATIVE_SYMBOLS = set("♡♥★☆✧✦✩✪✿❀♪♫✎✏✓✔✕✖※")
 
 errors = []
 
@@ -78,8 +81,16 @@ def check_sources(config):
             if re.search(rf"(?<![0-9A-Za-z_.]){re.escape(value)}(?![0-9A-Za-z_.])", text):
                 errors.append(f"{rel(path)}: 重复硬编码阈值 emotion.{key}={value}")
 
-        if "Random(" in text or "kotlin.random" in text:
-            errors.append(f"{rel(path)}: 使用随机数，颜文字选取必须确定性")
+        for key, value in (config.get("kaomoji_selection") or {}).items():
+            literal = str(value)
+            if len(literal) >= 3 and re.search(rf"(?<![0-9A-Za-z_.]){re.escape(literal)}(?![0-9A-Za-z_.])", text):
+                errors.append(f"{rel(path)}: 重复硬编码阈值 kaomoji_selection.{key}={literal}")
+
+        if re.search(r"\bjava\.util\.Random\b|\bRandom\(", text):
+            errors.append(f"{rel(path)}: 不得自行构造随机源，随机只能经 KaomojiSelector 注入")
+
+        if "kotlin.random" in text and name != "KaomojiSelector.kt":
+            errors.append(f"{rel(path)}: 随机数只允许 KaomojiSelector 经注入的随机源使用")
 
         if name not in ANDROID_ALLOWED and re.search(r"^import android\.", text, re.M):
             errors.append(f"{rel(path)}: 纯逻辑类不得依赖 Android framework")
@@ -136,6 +147,8 @@ def check_kaomoji_library(config):
             if "\n" in item or "\t" in item:
                 errors.append(f"{path.name}: 条目含控制字符")
             for ch in item:
+                if ch in DECORATIVE_SYMBOLS:
+                    continue
                 cp = ord(ch)
                 if any(lo <= cp <= hi for lo, hi in EMOJI_RANGES):
                     errors.append(f"{path.name}: 含 Emoji 码点 U+{cp:04X}")
@@ -158,6 +171,14 @@ def check_config(config):
     if size > 64 * 1024:
         errors.append(f"mneko_config.json: 超过 64KB（{size} bytes）")
 
+    selection = config.get("kaomoji_selection") or {}
+    avoid = selection.get("avoid_recent")
+    weight = selection.get("curated_weight")
+    if not isinstance(avoid, int) or isinstance(avoid, bool) or avoid < 0:
+        errors.append("kaomoji_selection.avoid_recent 必须是非负整数")
+    if not isinstance(weight, (int, float)) or isinstance(weight, bool) or not 0 <= weight <= 1:
+        errors.append("kaomoji_selection.curated_weight 必须在 0..1")
+
     for emotion, variants in config["kaomoji"].items():
         seen = set()
         for variant in variants:
@@ -167,6 +188,8 @@ def check_config(config):
             if len(variant.encode("utf-32-le")) // 4 > 16:
                 errors.append(f"kaomoji.{emotion}: 条目超过 16 个码点")
             for ch in variant:
+                if ch in DECORATIVE_SYMBOLS:
+                    continue
                 cp = ord(ch)
                 if any(lo <= cp <= hi for lo, hi in EMOJI_RANGES):
                     errors.append(f"kaomoji.{emotion}: 含 Emoji 码点 U+{cp:04X}")

@@ -25,6 +25,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.osfans.trime.R
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.databinding.ActivitySetupBinding
+import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.ui.main.MainActivity
 import com.osfans.trime.ui.setup.SetupPage.Companion.firstUndonePage
 import com.osfans.trime.ui.setup.SetupPage.Companion.isLastPage
@@ -73,6 +74,7 @@ class SetupActivity : FragmentActivity() {
     }
 
     private fun completeSetup() {
+        AppPrefs.defaultInstance().internal.skipSetup.setValue(true)
         startActivity<MainActivity>()
         finish()
     }
@@ -82,7 +84,10 @@ class SetupActivity : FragmentActivity() {
         private const val CHANNEL_ID = "setup"
         private const val NOTIFY_ID = 87463
 
-        fun shouldShowUp() = !shown && SetupPage.hasUndonePage()
+        fun shouldShowUp() =
+            !shown &&
+                !AppPrefs.defaultInstance().internal.skipSetup.getValue() &&
+                SetupPage.hasUndonePage()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -169,7 +174,7 @@ class SetupActivity : FragmentActivity() {
     }
 
     override fun onPause() {
-        if (SetupPage.hasUndonePage()) {
+        if (!AppPrefs.defaultInstance().internal.skipSetup.getValue() && SetupPage.hasUndonePage()) {
             NotificationCompat
                 .Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_trime_status)

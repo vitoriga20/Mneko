@@ -615,7 +615,7 @@ All notable changes to this project will be documented in this file.
 ### ⚙️ Miscellaneous Tasks
 
 - Bump version to 3.3.7
-- Add stroke schema for reverse lookup of luna pinyin
+- Add stroke schema for reverse lookup of mneko pinyin
 - Add missing essay.txt as prelude for some schemas
 - Fix code style error on macos
 - Upgrade the github action to v5

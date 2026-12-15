@@ -28,9 +28,6 @@ class SentenceTracker(
     var injectedSuffix: String = ""
         private set
 
-    var lastAppliedKey: Long? = null
-        private set
-
     /** B 缓冲：仅当宿主不支持 getTextBeforeCursor 时使用。 */
     private val fallbackBuffer = StringBuilder()
 
@@ -43,22 +40,14 @@ class SentenceTracker(
 
     fun fallbackText(): String = fallbackBuffer.toString()
 
-    fun reset(fieldInstanceId: Long) {
-        this.fieldInstanceId = fieldInstanceId
-        lastAppliedKey = null
+    fun reset() {
         fallbackBuffer.setLength(0)
         usesFallback = false
         // injectedSuffix 跨字段保留：键盘重新出现时仍需识别“上一轮已插入的后缀”，
         // 避免同一句话在失焦/重新聚焦后重复追加。
     }
 
-    var fieldInstanceId: Long = -1L
-        private set
-
-    fun hasPriorApplication(key: Long): Boolean = lastAppliedKey == key
-
-    fun markApplied(key: Long, suffix: String) {
-        lastAppliedKey = key
+    fun markApplied(suffix: String) {
         injectedSuffix = suffix
     }
 
@@ -95,7 +84,7 @@ class SentenceTracker(
 
     /** NFC 归一化 + 去首尾空白；不改动标点（标点已在外层剥离）。 */
     fun normalize(sentence: String): String {
-        var result = Normalizer.normalize(sentence, Normalizer.Form.NFC)
+        var result = Normalizer.normalize(sentence, Normalizer.Form.NFC).trim()
         if (injectedSuffix.isNotEmpty() && result.endsWith(injectedSuffix)) {
             result = result.dropLast(injectedSuffix.length)
         }
@@ -107,7 +96,4 @@ class SentenceTracker(
         val token = Normalizer.normalize(meowToken, Normalizer.Form.NFKC)
         return normalized.endsWith(token)
     }
-
-    fun keyOf(fieldInstanceId: Long, normalizedSentence: String): Long =
-        fieldInstanceId * 31L + Hashing.crc32(normalizedSentence)
 }

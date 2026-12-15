@@ -12,19 +12,19 @@ author: 喵语 Mneko #作者資訊
 style:
   auto_caps: false #自動句首大寫:true|false
   candidate_font: han.ttf #候選字型
-  candidate_padding: 5 #候選項內邊距
+  candidate_padding: 8 #候選項內邊距
   candidate_spacing: 0.0 #候选分割线
-  candidate_text_size: 22 #候選字號
+  candidate_text_size: 24 #候選字號
   candidate_text_vertical_bias: 1.0 #候选文本垂直偏移位置（仅 overlay 模式使用，需要间隙空间足够，范围 0.0~1.0，0.0=top，0.5=center，1.0=bottom）
-  candidate_view_height: 28 #候選區高度
+  candidate_view_height: 34 #候選區高度
   #candidate_corner_radius: 4 #候選項圓角半徑
   comment_font: comment.ttf #編碼提示字型
   comment_height: 12 #编码提示区高度（仅 top 模式约束高度，其余模式与 candidate_view_height 无区别）
   comment_position: right #编码提示布局位置：right / top / overlay
   comment_vertical_bias: 0.0 #编码提示垂直偏移位置（仅 overlay 模式使用，需要间隙空间足够，范围 0.0~1.0，0.0=top，0.5=center，1.0=bottom）
-  comment_text_size: 10 #編碼提示字號
+  comment_text_size: 12 #編碼提示字號
   hanb_font: hanb.ttf #擴充字型
-  horizontal_gap: 1 #键水平間距
+  horizontal_gap: 5 #键水平間距
   keyboard_padding: 0 #竖屏模式下，屏幕左右两侧与键盘的距离（曲面屏减少误触）
   keyboard_padding_left: 0 #竖屏屏模式下，左手键盘布局，屏幕左侧与键盘的距离
   keyboard_padding_right: 40 #竖屏屏模式下，左手键盘布局，屏幕右侧与键盘的距离
@@ -32,26 +32,27 @@ style:
   keyboard_padding_land: 40 #横屏模式下，屏幕左右两侧与键盘的距离（避免横屏按键过度拉伸变形）
   keyboard_padding_land_bottom: 0 #横屏模式下，屏幕下侧与键盘的距离
   key_font: symbol.ttf #键盘字型
+  key_border: 1 #按键边线宽度：纸感细线
   key_height: 44 #键高
-  key_long_text_size: 14 #長标签字號
-  key_text_size: 22 #键字號
+  key_long_text_size: 16 #長标签字號
+  key_text_size: 24 #键字號
   key_width: 10.0 #键寬，佔螢幕寬的百分比
-  label_text_size: 22 #标签字號
+  label_text_size: 24 #标签字號
   label_font: label.ttf #編标签字型
   latin_font: latin.ttf #西文字型
-  keyboard_height: 250 #锁定键盘高度，避免切换时键盘高度变化而造成闪烁
-  keyboard_height_land: 200 #锁定横屏下键盘高度，避免切换时键盘高度变化而造成闪烁
+  keyboard_height: 216 #锁定键盘高度，避免切换时键盘高度变化而造成闪烁
+  keyboard_height_land: 210 #锁定横屏下键盘高度，避免切换时键盘高度变化而造成闪烁
   preview_font: latin.ttf #按键提示字型
   preview_height: 60 #按键提示高度
   preview_offset: -12 #按键提示縱向偏移
   preview_text_size: 40 #按键提示字號
   reset_ascii_mode_on_focus_change: false #焦点变更弹起输入法软键盘时，重置 ascii_mode
-  round_corner: 8 #按键圓角半徑
+  round_corner: 5 #按键圓角半徑：原型 5px 细圆角
   shadow_radius: 0.0 #按键陰影半徑
   symbol_font: symbol.ttf #符号字型
   symbol_text_size: 10 #符号字號
   text_font: latin.ttf #編碼字型
-  vertical_gap: 1 #键盘行距
+  vertical_gap: 6 #键盘行距
   #background_folder: #背景图保存在background目录下的哪个子目录
   enter_label_mode: 0  #是否使用App提供的ActionLabel内容作为Enter键的文本（由于多数App没有适配ActionLable，实际影响不大）。0不使用，1只使用actionlabel，2优先使用，3当其他方式没有获得label时才读取actionlabel
   enter_labels:  # 定义Enter键的文本
@@ -139,40 +140,42 @@ fallback_colors:
 
 preset_color_schemes:
   default:
-    name: 预设／default #方案名稱
+    name: 墨青纸感／Mneko Paper #方案名稱
     author: 喵语 Mneko #作者資訊
-    back_color: 0xe4e7e9 #候選區背景
-    border_color: 0xc1c7ca #邊框
-    candidate_separator_color: 0xc1c7ca #候選分割背景
-    candidate_text_color: 0x5a676e #候選文字
-    comment_text_color: 0x7b868c #提示
-    hilited_back_color: 0xccd3d7da #標明編碼背景
-    hilited_candidate_back_color: 0xd3d7da #標明候選背景
-    hilited_candidate_text_color: 0x000000 #標明候選文字
-    hilited_comment_text_color: 0x000000 #標明提示
-    hilited_key_back_color: 0xd3d7da #標明按键背景
-    hilited_key_symbol_color: 0x000000 #標明按键符号
-    hilited_key_text_color: 0x000000 #標明按键文字
-    hilited_off_key_back_color: 0xd3d7da #標明按键關閉状态背景
-    hilited_off_key_text_color: 0x000000 #標明按键關閉状态文字
-    hilited_on_key_back_color: 0xd3d7da #標明按键打開状态背景
-    hilited_on_key_text_color: 0x000000 #標明按键打開状态文字
-    hilited_text_color: 0x23948e #標明編碼
-    key_back_color: 0xeceff1 #按键背景
-    #key_border_color: 0xeceff1 #按键邊框
-    key_symbol_color: 0x5f6b73 #按键符号
-    key_text_color: 0x37474f #按键文字
-    keyboard_back_color: 0xffffff #键盘背景
-    label_color: 0x000000 #标签
-    off_key_back_color: 0xd3d7da #按键關閉状态背景
-    off_key_text_color: 0x000000 #按键關閉状态文字
-    on_key_back_color: 0x23948e #按键打開状态背景
-    on_key_text_color: 0x37474f #按键打開状态文字
-    preview_back_color: 0x55bfbfbf #按键提示背景
-    preview_text_color: 0x23948e #按键提示文字
-    shadow_color: 0x000000 #按键文字陰影
-    text_color: 0x5a676e #編碼
-    text_back_color: 0xcce4e7e9 #編碼區背景
+    back_color: 0xf3f1ea #候選區背景：暖白紙面
+    border_color: 0xd6d6cc #細線
+    candidate_separator_color: 0xd6d6cc #候選分割背景
+    candidate_text_color: 0x17211e #候選文字：深墨
+    comment_text_color: 0x69716b #提示：灰绿
+    hilited_back_color: 0xe9e7de #標明編碼背景
+    hilited_candidate_back_color: 0xe3f0ee #標明候選背景：淡青
+    hilited_candidate_text_color: 0x147d78 #標明候選文字：深青
+    hilited_comment_text_color: 0x147d78 #標明提示
+    hilited_key_back_color: 0x147d78 #標明按键背景：按下轉深青
+    hilited_key_symbol_color: 0xfbfaf6 #標明按键符号
+    hilited_key_text_color: 0xfbfaf6 #標明按键文字
+    hilited_off_key_back_color: 0x147d78 #標明按键關閉状态背景
+    hilited_off_key_text_color: 0xfbfaf6 #標明按键關閉状态文字
+    hilited_on_key_back_color: 0x147d78 #標明按键打開状态背景
+    hilited_on_key_text_color: 0xfbfaf6 #標明按键打開状态文字
+    hilited_text_color: 0x147d78 #標明編碼
+    key_back_color: 0xfbfaf6 #按键背景：键帽纸色
+    key_border_color: 0xd6d6cc #按键边线
+    key_symbol_color: 0x69716b #按键符号
+    key_text_color: 0x17211e #按键文字
+    keyboard_back_color: 0xf3f1ea #键盘背景：纸面
+    label_color: 0x69716b #标签
+    off_key_back_color: 0xe9e7de #按键關閉状态背景
+    off_key_text_color: 0x69716b #按键關閉状态文字
+    on_key_back_color: 0x147d78 #按键打開状态背景
+    on_key_text_color: 0xfbfaf6 #按键打開状态文字
+    preview_back_color: 0xfbfaf6 #按键提示背景
+    preview_text_color: 0x17211e #按键提示文字
+    shadow_color: 0xd6d6cc #按键文字陰影
+    text_color: 0x17211e #編碼
+    text_back_color: 0xf3f1ea #編碼區背景
+    root_background: 0xf3f1ea #整个键盘区背景
+    candidate_background: 0xf3f1ea #候选栏整体背景
 
   aqua:
     name: 碧水／Aqua
@@ -198,8 +201,8 @@ preset_color_schemes:
     hilited_candidate_back_color: 0x015ea9
     comment_text_color: 0x6496c6
 
-  luna:
-    name: 明月／Luna
+  mneko:
+    name: 喵语／Mneko
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0x000000
     back_color: 0xffffff
@@ -872,6 +875,7 @@ preset_keys:
   SEARCH: {label: 搜索, send: SEARCH}
   SLEEP: {label: 休眠, send: SLEEP}
   VOICE_ASSIST: {label: 语音, send: VOICE_ASSIST}
+  Mneko_switch: {label: 喵语, send: FUNCTION, command: switch_mneko, toggle: mneko_mode, states: [ 喵关, 喵开 ]}
   VOLUME_DOWN: {label: 音量-, send: VOLUME_DOWN}
   VOLUME_UP: {label: 音量+, send: VOLUME_UP}
   VOLUME_MUTE: {label: 静音, send: VOLUME_MUTE}
@@ -970,16 +974,32 @@ preset_keys:
   RepeatCommit: { label: 重复,  command: commit, option: "%1$s" } #重复输入刚上屏的内容
 
 tool_bar:
-  # 右侧固定按钮（从右向左排列）
+  button_spacing: 6 #按钮间距：原型紧凑排布
+  # 左侧固定按钮：工具箱，点击展开输入能力面板
+  primary_button:
+    foreground:
+      style: "res@mneko_ime_tool_menu"
+  # 右侧固定按钮（从右向左排列）：隐藏 / 语音 / 剪贴板 / 喵语 / 方案
   buttons:
     - action: Hide
       foreground:
-        style: "ic@keyboard_close"
-    - action: Henkan
+        style: "res@mneko_ime_tool_hide"
+    - action: VOICE_ASSIST
       foreground:
-        option_styles: [ "繁", "简" ] # 当前字體状态：關=繁體，開=簡體
+        style: "res@mneko_ime_tool_mic"
+    - action: clipboard_window
+      foreground:
+        style: "res@mneko_ime_tool_clip"
+    - action: Mneko_switch
+      foreground:
+        option_styles: [ "喵", "喵·" ] # 当前喵语增强状态：關=喵，開=喵·
         font_size: 18
         padding: 10
+    - action: Menu
+      foreground:
+        style: "方案"
+        font_size: 14
+        padding: 8
 
 preset_keyboards:
   default:
@@ -988,6 +1008,8 @@ preset_keyboards:
     ascii_mode: 0
     width: 10
     height: 44
+    keyboard_height: 270 #5行布局单独锁高，保证每个键与4行布局等价
+    label_transform: uppercase #uppercase|none 中文模式下的字母标签自動大寫
     lock: true #切換程序時記憶键盘
     keys:
       - {click: '1', long_click: '!'}
@@ -1036,7 +1058,7 @@ preset_keyboards:
       - {click: space, long_click: VOICE_ASSIST, width: 30}
       - {click: "'", long_click: '"'}
       - {click: BackSpace, width: 15}
-      - {click: Return, composing: Return1, long_click: CommitComment, width: 15}
+      - {click: Return, composing: Return1, long_click: CommitComment, width: 15, key_back_color: 0x147d78, key_text_color: 0xfbfaf6}
   mini:
     name: 精简键盘
     author: "tumuyan"
@@ -1077,6 +1099,7 @@ preset_keyboards:
     ascii_mode: 0
     width: 10
     height: 44
+    keyboard_height: 270 #5行布局单独锁高，保证每个键与4行布局等价
     label_transform: uppercase #uppercase|none 中文模式下的字母标签自動大寫
     lock: true
     keys:
@@ -1134,6 +1157,7 @@ preset_keyboards:
     ascii_mode: 0
     width: 10
     height: 55
+    label_transform: uppercase #uppercase|none 中文模式下的字母标签自動大寫
     lock: true
     keys:
     - {click: 'q', long_click: '!', swipe_up: 1}
@@ -1179,6 +1203,7 @@ preset_keyboards:
     columns: 10 #键盘列數，超過則自動換行，默認30列
     width: 10
     height: 55
+    label_transform: uppercase #uppercase|none 中文模式下的字母标签自動大寫
     lock: true
     key_symbol_offset_x: 0
     key_symbol_offset_y: 0

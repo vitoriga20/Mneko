@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025 Mneko contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <!-- 间距令牌 -->
+    <dimen name="mneko_space_1">4dp</dimen>
+    <dimen name="mneko_space_2">8dp</dimen>
+    <dimen name="mneko_space_3">12dp</dimen>
+    <dimen name="mneko_space_4">16dp</dimen>
+    <dimen name="mneko_space_5">20dp</dimen>
+    <dimen name="mneko_space_6">24dp</dimen>
+    <dimen name="mneko_space_7">32dp</dimen>
+
+    <!-- 圆角令牌 -->
+    <dimen name="mneko_radius_xs">3dp</dimen>
+    <dimen name="mneko_radius_sm">6dp</dimen>
+    <dimen name="mneko_radius_md">10dp</dimen>
+
+    <!-- 组件尺寸令牌 -->
+    <dimen name="mneko_border">1dp</dimen>
+    <dimen name="mneko_touch_min">44dp</dimen>
+    <dimen name="mneko_row_min_height">57dp</dimen>
+    <dimen name="mneko_entry_icon">19dp</dimen>
+    <dimen name="mneko_nav_icon">20dp</dimen>
+    <dimen name="mneko_nav_height">68dp</dimen>
+    <dimen name="mneko_nav_indicator_width">30dp</dimen>
+    <dimen name="mneko_nav_indicator_height">2dp</dimen>
+    <dimen name="mneko_switch_width">40dp</dimen>
+    <dimen name="mneko_switch_height">22dp</dimen>
+    <dimen name="mneko_switch_knob">16dp</dimen>
+    <dimen name="mneko_preview_rule">2dp</dimen>
+    <dimen name="mneko_button_height">44dp</dimen>
+    <dimen name="mneko_page_horizontal">18dp</dimen>
+
+    <!-- 字号令牌 -->
+    <dimen name="mneko_text_hero">32sp</dimen>
+    <dimen name="mneko_text_title">20sp</dimen>
+    <dimen name="mneko_text_section">12sp</dimen>
+    <dimen name="mneko_text_body">14sp</dimen>
+    <dimen name="mneko_text_row">14sp</dimen>
+    <dimen name="mneko_text_small">12sp</dimen>
+    <dimen name="mneko_text_caption">10sp</dimen>
+    <dimen name="mneko_text_micro">9sp</dimen>
+</resources>

@@ -1,0 +1,29 @@
+# Rime schema
+# encoding: utf-8
+
+__include: mneko_pinyin.schema:/
+
+schema:
+  schema_id: mneko_pinyin_fluency
+  name: 喵语·语句流
+  version: '0.29'
+  author:
+    - 佛振 <chen.sst@gmail.com>
+  description: |
+    喵语拼音·语句流录入！
+    以空格分词、标点或回车上屏。
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - fluency_editor
+
+recognizer:
+  patterns:
+    number: '^[-+]?[0-9][.:0-9]*[%]?$'

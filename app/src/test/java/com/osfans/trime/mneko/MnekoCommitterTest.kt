@@ -129,7 +129,7 @@ class MnekoCommitterTest :
         }
 
         Given("多行输入框（用例 17）") {
-            Then("ENTER 视为换行不追加，失焦才追加") {
+            Then("ENTER 在换行/发送前先结算，避免回车后发不出后缀") {
                 val ctx =
                     TestFixtures.context(
                         inputType =
@@ -140,12 +140,21 @@ class MnekoCommitterTest :
                 committer.onContextUpdated(ctx)
                 committer.onTextCommitted("今天好累")
                 val enter = committer.confirm(MnekoTrigger.ENTER, sink)
-                enter.applied shouldBe false
-                enter.reason shouldBe GateReason.MULTI_LINE
-                sink.snapshot() shouldBe "今天好累"
-                val finish = committer.confirm(MnekoTrigger.FINISH_INPUT, sink)
-                finish.applied shouldBe true
+                enter.applied shouldBe true
                 sink.snapshot() shouldBe "今天好累喵 (－_－) zzZ"
+            }
+            Then("空行回车不追加") {
+                val ctx =
+                    TestFixtures.context(
+                        inputType =
+                            AndroidInputTypes.TYPE_CLASS_TEXT or AndroidInputTypes.TYPE_TEXT_FLAG_MULTI_LINE,
+                    )
+                val sink = FakeTextSink("今天好累喵 (－_－) zzZ\n")
+                val committer = TestFixtures.committer(config)
+                committer.onContextUpdated(ctx)
+                val enter = committer.confirm(MnekoTrigger.ENTER, sink)
+                enter.applied shouldBe false
+                enter.reason shouldBe GateReason.EMPTY_SENTENCE
             }
             Then("收起键盘（finishingInput=false）也追加") {
                 val ctx =
@@ -163,13 +172,34 @@ class MnekoCommitterTest :
             }
         }
 
+        Given("短句与清空后重输") {
+            Then("单字也能追加") {
+                confirm("累").first shouldBe "累喵 (－_－) zzZ"
+            }
+            Then("两字也能追加") {
+                confirm("爱你").first shouldBe "爱你喵 (づ￣ ³￣)づ"
+            }
+            Then("应用清空输入框后重新输入同一句仍追加") {
+                val first = FakeTextSink("今天好累")
+                val committer = TestFixtures.committer(config)
+                committer.onTextCommitted("今天好累")
+                committer.confirm(MnekoTrigger.ENTER, first).applied shouldBe true
+                // 发送后宿主清空输入框，用户又输入了同一句
+                val second = FakeTextSink("今天好累")
+                committer.onTextCommitted("今天好累")
+                val again = committer.confirm(MnekoTrigger.IDLE_FALLBACK, second)
+                again.applied shouldBe true
+                second.snapshot() shouldBe "今天好累喵 (－_－) zzZ"
+            }
+        }
+
         Given("幂等") {
             Then("文本一个字都没变时，跨去重窗口也不重复追加") {
                 var now = 0L
                 val sink = FakeTextSink("今天好累。")
                 val committer =
                     MnekoCommitter(config, clock = { now }).also {
-                        it.onEditorStarted(1L)
+                        it.onEditorStarted()
                         it.onContextUpdated(TestFixtures.context())
                     }
                 committer.onTextCommitted("今天好累。")
@@ -233,7 +263,7 @@ class MnekoCommitterTest :
                 committer.onTextCommitted("今天好累。")
                 committer.confirm(MnekoTrigger.ENTER, sink).applied shouldBe true
                 val afterFirst = sink.snapshot()
-                committer.onEditorStarted(2L)
+                committer.onEditorStarted()
                 val second = committer.confirm(MnekoTrigger.KEYBOARD_HIDE, sink)
                 second.applied shouldBe false
                 second.reason shouldBe GateReason.DUPLICATE

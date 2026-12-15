@@ -37,15 +37,18 @@ object InputMethodUtils {
         activeImeIds.split(":").contains(componentName)
     }
 
-    fun checkIsTrimeSelected(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        inputMethodManager.currentInputMethodInfo?.let {
-            Timber.i("Selected IME: ${it.serviceName}")
-            it.packageName == BuildConfig.APPLICATION_ID && it.serviceName == serviceName
-        } ?: false
-    } else {
+    fun checkIsTrimeSelected(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            inputMethodManager.currentInputMethodInfo?.let {
+                Timber.i("Selected IME: ${it.serviceName}")
+                return it.packageName == BuildConfig.APPLICATION_ID && it.serviceName == serviceName
+            }
+            // 没有输入连接时 currentInputMethodInfo 为空，回退到系统设置里的默认输入法
+            Timber.i("Current IME is unavailable, falling back to secure settings")
+        }
         val selectedImeIds = getSecureSettings(Settings.Secure.DEFAULT_INPUT_METHOD) ?: "(none)"
         Timber.i("Selected IME: $selectedImeIds")
-        selectedImeIds == componentName
+        return selectedImeIds == componentName
     }
 
     fun showImeEnablerActivity(context: Context) = context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))

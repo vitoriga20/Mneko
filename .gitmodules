@@ -26,8 +26,8 @@
 [submodule "prelude"]
 	path = app/data/rime/prelude
 	url = https://github.com/rime/rime-prelude
-[submodule "luna-pinyin"]
-	path = app/data/rime/luna-pinyin
+[submodule "mneko-pinyin"]
+	path = app/data/rime/mneko-pinyin
 	url = https://github.com/rime/rime-luna-pinyin
 [submodule "stroke"]
 	path = app/data/rime/stroke

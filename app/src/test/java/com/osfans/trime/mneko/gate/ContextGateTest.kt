@@ -85,8 +85,11 @@ class ContextGateTest :
                 reason("今天好累", imeOptions = AndroidInputTypes.IME_ACTION_SEARCH, cfg = cfg) shouldBe
                     GateReason.ALLOWED
             }
-            Then("单字符") {
-                reason("好") shouldBe GateReason.SINGLE_CHAR
+            Then("单字不再拦截") {
+                reason("好") shouldBe GateReason.ALLOWED
+            }
+            Then("两字放行") {
+                reason("好了") shouldBe GateReason.ALLOWED
             }
             Then("超过 60 字") {
                 reason("今天".repeat(31)) shouldBe GateReason.TOO_LONG

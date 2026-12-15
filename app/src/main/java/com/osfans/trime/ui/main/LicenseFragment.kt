@@ -15,10 +15,10 @@ import androidx.preference.Preference
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.License
 import com.osfans.trime.R
-import com.osfans.trime.ui.common.PaddingPreferenceFragment
+import com.osfans.trime.ui.main.mneko.MnekoFormFragment
 import kotlinx.coroutines.launch
 
-class LicenseFragment : PaddingPreferenceFragment() {
+class LicenseFragment : MnekoFormFragment() {
     private val viewModel: MainViewModel by activityViewModels()
 
     override fun onCreatePreferences(

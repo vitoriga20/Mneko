@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.LazyPreferenceDelegate
+import com.osfans.trime.data.prefs.Mneko
 import com.osfans.trime.data.theme.model.KeyActionToken
 import com.osfans.trime.data.theme.model.PresetKey
 import com.osfans.trime.util.virtualKeyCharacterMap
@@ -85,6 +86,9 @@ class KeyAction(
     private val hookShiftSymbol: Boolean by LazyPreferenceDelegate {
         AppPrefs.defaultInstance().keyboard.hookShiftSymbol
     }
+    private val mnekoEnabled: Boolean by LazyPreferenceDelegate {
+        AppPrefs.defaultInstance().mneko.enabled
+    }
 
     private val rime get() = RimeDaemon.getFirstSessionOrNull()!!
 
@@ -134,7 +138,9 @@ class KeyAction(
     fun getLabel(keyboard: Keyboard): String {
         ensureLabels()
         if (states.isNotEmpty() && toggle.isNotEmpty()) {
-            return states[if (rime.run { getRuntimeOption(toggle) }) 1 else 0]
+            // 喵语开关的状态来自应用内偏好，不是 Rime 运行时选项
+            val on = if (toggle == Mneko.TOGGLE_OPTION) mnekoEnabled else rime.run { getRuntimeOption(toggle) }
+            return states[if (on) 1 else 0]
         }
         if (keyboard.isOnlyShiftOn) {
             val asciiMode = rime.run { statusCached }.isAsciiMode

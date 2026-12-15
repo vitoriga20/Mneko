@@ -32,22 +32,22 @@ class GeneralStyleTest :
                 Then("plain scalar values from the file are preserved") {
                     style shouldNotBe null
                     style.autoCaps shouldBe false
-                    style.candidatePadding shouldBe 5
+                    style.candidatePadding shouldBe 8
                     style.candidateSpacing shouldBe 0f
-                    style.candidateTextSize shouldBe 22f
+                    style.candidateTextSize shouldBe 24f
                     style.candidateTextVerticalBias shouldBe 1f
-                    style.candidateViewHeight shouldBe 28
+                    style.candidateViewHeight shouldBe 34
                     style.commentHeight shouldBe 12
                     style.commentPosition shouldBe GeneralStyle.CommentPosition.RIGHT
-                    style.commentTextSize shouldBe 10f
-                    style.horizontalGap shouldBe 1
+                    style.commentTextSize shouldBe 12f
+                    style.horizontalGap shouldBe 5
                     style.keyHeight shouldBe 44
-                    style.keyLongTextSize shouldBe 14f
-                    style.keyTextSize shouldBe 22f
+                    style.keyLongTextSize shouldBe 16f
+                    style.keyTextSize shouldBe 24f
                     style.keyWidth shouldBe 10f
-                    style.labelTextSize shouldBe 22f
-                    style.keyboardHeight shouldBe 250
-                    style.keyboardHeightLand shouldBe 200
+                    style.labelTextSize shouldBe 24f
+                    style.keyboardHeight shouldBe 216
+                    style.keyboardHeightLand shouldBe 210
                     style.keyboardPaddingRight shouldBe 40
                     style.keyboardPaddingLand shouldBe 40
                 }

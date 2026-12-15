@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2025 Mneko contributors -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M16,27V13l10,7a25,25 0,0 1,12 0l10,-7v14c0,15 -7,24 -16,24S16,42 16,27Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4"
+        android:fillColor="#00000000" />
+</vector>

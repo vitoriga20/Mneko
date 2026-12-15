@@ -56,20 +56,23 @@ class SentenceTrackerTest :
         Given("自插入后缀剥离") {
             Then("归一化前先剥离本次注入的后缀") {
                 val t = tracker()
-                t.reset(1L)
-                val key = t.keyOf(1L, "今天好累")
-                t.markApplied(key, "喵 (－_－) zzZ")
+                t.reset()
+                t.markApplied("喵 (－_－) zzZ")
                 t.normalize("今天好累喵 (－_－) zzZ") shouldBe "今天好累"
-                t.keyOf(1L, t.normalize("今天好累喵 (－_－) zzZ")) shouldBe key
+            }
+            Then("尾随空白不影响后缀剥离") {
+                val t = tracker()
+                t.markApplied("喵 (－_－) zzZ")
+                t.normalize("今天好累喵 (－_－) zzZ ") shouldBe "今天好累"
             }
             Then("已含喵判定兼容全半角") {
                 tracker().endsWithMeow("今天好累喵") shouldBe true
             }
             Then("reset 后仍保留后缀用于跨字段幂等") {
                 val t = tracker()
-                t.reset(1L)
-                t.markApplied(t.keyOf(1L, "今天好累"), "喵 (－_－) zzZ")
-                t.reset(2L)
+                t.reset()
+                t.markApplied("喵 (－_－) zzZ")
+                t.reset()
                 t.normalize("今天好累喵 (－_－) zzZ") shouldBe "今天好累"
             }
         }

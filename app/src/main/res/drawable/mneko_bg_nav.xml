@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025 Mneko contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mneko_card" />
+        </shape>
+    </item>
+    <item android:gravity="top" android:height="@dimen/mneko_border">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mneko_line" />
+        </shape>
+    </item>
+</layer-list>

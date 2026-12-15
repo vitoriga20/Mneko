@@ -14,7 +14,6 @@ import com.osfans.trime.mneko.emotion.EmotionSource
 import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.ContextGate
 import com.osfans.trime.mneko.gate.GateReason
-import java.lang.Math.abs
 import java.lang.System.nanoTime
 import kotlin.math.min
 
@@ -39,6 +38,7 @@ data class MnekoOutcome(
 class MnekoCommitter(
     private val config: MnekoConfig,
     private val model: EmotionModel? = null,
+    private val kaomojiPools: Map<String, KaomojiPool> = KaomojiLibrary.curatedOnly(config.kaomoji),
     private val clock: () -> Long = { nanoTime() },
 ) {
     private val tracker =
@@ -52,7 +52,7 @@ class MnekoCommitter(
     private val preprocessor = EmotionPreprocessor(config.emotion)
     private val emotionEngine = EmotionEngine(config.emotion, preprocessor)
     private val emotionFusion = EmotionFusion(model, config.emotion.model, preprocessor)
-    private val selector = KaomojiSelector(config.kaomoji)
+    private val selector = KaomojiSelector(kaomojiPools, config.kaomojiSelection)
     private val injector = TextInjector()
 
     private var context: MnekoContext? = null
@@ -65,8 +65,8 @@ class MnekoCommitter(
     private var appliedTail: String? = null
     private var appliedPackage: String? = null
 
-    fun onEditorStarted(fieldInstanceId: Long) {
-        tracker.reset(fieldInstanceId)
+    fun onEditorStarted() {
+        tracker.reset()
         expectedCursorLength = UNKNOWN_LENGTH
     }
 
@@ -89,9 +89,6 @@ class MnekoCommitter(
     ): MnekoOutcome {
         if (!config.enabled) return MnekoOutcome(false, GateReason.DISABLED)
         val ctx = context ?: return MnekoOutcome(false, GateReason.DISABLED)
-        if (trigger == MnekoTrigger.ENTER && isMultiLine(ctx)) {
-            return MnekoOutcome(false, GateReason.MULTI_LINE)
-        }
 
         val expected = expectedCursorLength
         val readSize =
@@ -111,7 +108,9 @@ class MnekoCommitter(
             }
 
         if (before != null) {
-            if (expected >= 0 && abs(before.length - expected) > config.pasteBurstChars) {
+            // 只把“光标前文本突然变长”判为粘贴；宿主发送后清空、换焦点导致变短时
+            // 应同步期望长度而不是跳过，否则下一条消息会被这次长度差误伤一次。
+            if (expected >= 0 && before.length - expected > config.pasteBurstChars) {
                 expectedCursorLength = before.length
                 return MnekoOutcome(false, GateReason.PASTE)
             }
@@ -138,11 +137,11 @@ class MnekoCommitter(
 
         if (isUnchangedSinceApplied(ctx, sink)) return MnekoOutcome(false, GateReason.DUPLICATE)
 
-        val key = tracker.keyOf(ctx.fieldInstanceId, normalized)
-        if (tracker.hasPriorApplication(key)) return MnekoOutcome(false, GateReason.DUPLICATE)
-
+        // 输入框被清空后重新输入同一句属于新的一次发言；此时光标前文本恰好就是这一句
+        // （不含更早的内容），不套用跨字段去重窗口，否则“同句连发”会被吞掉。
+        val retypeInClearedField = before != null && before == extracted.sentence + extracted.terminal
         val sessionKey = recentKeyOf(ctx.packageName, normalized)
-        if (isRecentDuplicate(sessionKey)) return MnekoOutcome(false, GateReason.DUPLICATE)
+        if (!retypeInClearedField && isRecentDuplicate(sessionKey)) return MnekoOutcome(false, GateReason.DUPLICATE)
 
         val start = clock()
         val rules = emotionEngine.evaluate(normalized, extracted.terminal)
@@ -151,7 +150,7 @@ class MnekoCommitter(
         val budget = if (emotionFusion.usesModel) EmotionEngine.MODEL_BUDGET_MS else EmotionEngine.BUDGET_MS
         val mood = if (EmotionEngine.budgetExceeded(elapsed, budget)) Mood.NEUTRAL else resolveMood(emotion)
 
-        val kaomoji = selector.select(mood, normalized) ?: ""
+        val kaomoji = selector.select(mood) ?: ""
 
         val meowCore =
             if (kaomoji.isEmpty()) {
@@ -166,7 +165,7 @@ class MnekoCommitter(
             return MnekoOutcome(false, GateReason.INJECT_FAILED)
         }
 
-        tracker.markApplied(key, suffix)
+        tracker.markApplied(suffix)
         recordRecent(sessionKey)
         snapshotAppliedTail(ctx, sink)
         if (expectedCursorLength >= 0) expectedCursorLength += outcome.cursorAdvance
@@ -235,9 +234,6 @@ class MnekoCommitter(
             }
         appliedTail = text?.takeLast(APPLIED_TAIL_CHARS)?.ifEmpty { null }
     }
-
-    private fun isMultiLine(context: MnekoContext): Boolean =
-        context.inputType and AndroidInputTypes.TYPE_TEXT_FLAG_MULTI_LINE != 0
 
     private fun recentKeyOf(
         packageName: String,

@@ -26,6 +26,8 @@ import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.prefs.Mneko
+import com.osfans.trime.data.prefs.PreferenceDelegateProvider
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.ui.AlwaysUi
@@ -74,6 +76,21 @@ class InputBarDelegate(override val di: DI) :
     val themedHeight = theme.style.run { candidateViewHeight + commentHeight }
 
     private val prefs = AppPrefs.defaultInstance()
+
+    /** 输入栏是否已创建，避免设置页改偏好时提前把 bar 的视图拉起来。 */
+    private var barViewCreated = false
+
+    /** 喵语开关同时出现在键盘工具栏，偏好变化时立即刷新按钮文案。 */
+    private val mnekoPrefListener =
+        PreferenceDelegateProvider.OnChangeListener { key ->
+            if (barViewCreated && key == Mneko.ENABLED) {
+                alwaysUi.updateButtonsStyle(Mneko.TOGGLE_OPTION, prefs.mneko.enabled.getValue())
+            }
+        }
+
+    init {
+        prefs.mneko.registerOnChangeListener(mnekoPrefListener)
+    }
 
     private val hideQuickBar by prefs.keyboard.hideInputBar
 
@@ -266,6 +283,7 @@ class InputBarDelegate(override val di: DI) :
             evalAlwaysUiState()
             ClipboardHelper.addOnUpdateListener(onClipboardUpdateListener)
             syncToolbarOptionStates()
+            barViewCreated = true
         }
     }
 
@@ -368,7 +386,11 @@ class InputBarDelegate(override val di: DI) :
         val options = alwaysUi.toggleOptions()
         if (options.isEmpty()) return
         rime.launchOnReady { api ->
-            val states = options.associateWith { api.getRuntimeOption(it) }
+            val states =
+                options.associateWith {
+                    // 喵语开关不在 Rime 里维护，直接读应用内偏好
+                    if (it == Mneko.TOGGLE_OPTION) prefs.mneko.enabled.getValue() else api.getRuntimeOption(it)
+                }
             ContextCompat.getMainExecutor(context).execute {
                 states.forEach { (option, enabled) ->
                     alwaysUi.updateButtonsStyle(option, enabled)
@@ -378,6 +400,11 @@ class InputBarDelegate(override val di: DI) :
     }
 
     override fun onRimeOptionUpdated(value: RimeMessage.OptionMessage.Data) {
+        // 喵语开关以应用内偏好为准，Rime 选项只作为刷新触发
+        if (value.option == Mneko.TOGGLE_OPTION) {
+            alwaysUi.updateButtonsStyle(value.option, prefs.mneko.enabled.getValue())
+            return
+        }
         alwaysUi.updateButtonsStyle(value.option, value.value)
     }
 }

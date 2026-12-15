@@ -10,11 +10,11 @@ import android.os.Bundle
 import androidx.fragment.app.activityViewModels
 import androidx.preference.Preference
 import com.osfans.trime.R
-import com.osfans.trime.ui.common.PaddingPreferenceFragment
+import com.osfans.trime.ui.main.mneko.MnekoFormFragment
 import com.osfans.trime.util.AppUtils
 import com.osfans.trime.util.Logcat
 
-class DeveloperFragment : PaddingPreferenceFragment() {
+class DeveloperFragment : MnekoFormFragment() {
     private val viewModel: MainViewModel by activityViewModels()
 
     override fun onCreatePreferences(

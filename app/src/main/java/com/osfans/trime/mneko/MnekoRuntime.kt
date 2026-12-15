@@ -10,6 +10,7 @@ import android.os.Looper
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import com.osfans.trime.mneko.emotion.EmotionModel
+import java.util.concurrent.atomic.AtomicInteger
 import timber.log.Timber
 
 /**
@@ -22,6 +23,10 @@ class MnekoRuntime(
     private val assetsProvider: () -> android.content.res.AssetManager,
     private val textCommitter: (String) -> Unit = {},
     private val isComposingProvider: () -> Boolean = { false },
+    /** 设置页写入的覆盖值；null 字段沿用 assets 配置。 */
+    private val overridesProvider: () -> MnekoOverrides = { MnekoOverrides.EMPTY },
+    /** 记录本次输入的目标应用，供设置页「不追加的应用」做候选；默认不关心。 */
+    private val onPackageSeen: (String) -> Unit = {},
 ) {
     private val handler = Handler(Looper.getMainLooper())
 
@@ -44,50 +49,117 @@ class MnekoRuntime(
     private var lastHiddenText: String? = null
     private var lastHiddenPackage: String = ""
 
+    /** 上一次上报过的目标包名：只在切换应用时写一次历史，避免每次唤起都落盘。 */
+    private var lastSeenPackage: String = ""
+
     /** 语音识别界面打开期间收起键盘，不应触发追加，等识别结果回来再统一处理。 */
     private var voicePending = false
 
+    /** 配置重载的防抖任务：设置页拖动滑块会连续写值，只重载最后一次。 */
+    private var reloadRunnable: Runnable? = null
+
+    /** 材料库解析结果缓存：覆盖值只改阈值时不重复加载上万条材料。 */
+    @Volatile
+    private var kaomojiPools: Map<String, KaomojiPool>? = null
+
+    /**
+     * 缓存指纹：材料库开关 + 用户自定义/禁用内容。
+     * 只比较开关会让"新增或禁用一条颜文字"在重启前不生效，因此必须带上覆盖层本身。
+     */
+    @Volatile
+    private var kaomojiPoolsSignature: Pair<Boolean, MnekoKaomojiOverlay>? = null
+
+    /** 配置代次：连续重载时只让最后一次生效，避免旧线程覆盖新配置。 */
+    private val loadGeneration = AtomicInteger()
+
     fun start() {
+        loadNow()
+    }
+
+    /** 设置页保存后调用：防抖重载，下一次输入即用新配置。 */
+    fun reload() {
+        reloadRunnable?.let { handler.removeCallbacks(it) }
+        val task =
+            Runnable {
+                reloadRunnable = null
+                cancelFallback()
+                cancelIdle()
+                loadNow()
+            }
+        reloadRunnable = task
+        handler.postDelayed(task, RELOAD_DEBOUNCE_MS)
+    }
+
+    private fun loadNow() {
+        val generation = loadGeneration.incrementAndGet()
         Thread {
             val loaded =
                 try {
-                    assetsProvider().open(CONFIG_ASSET).use { MnekoConfigLoader.load(it) }
+                    assetsProvider().open(MnekoConfigLoader.DEFAULT_ASSET).use { MnekoConfigLoader.load(it) }
                 } catch (_: Throwable) {
                     null
                 }
-            if (loaded != null && loaded.enabled) {
-                // 先把配置内精选与内置材料库合并，再交给提交流程，避免运行期再判断来源。
-                // 材料库任何异常都只回退到精选，不能连固定后缀一起失效。
-                val ready =
-                    if (loaded.kaomojiLibrary.enabled) {
-                        val merged =
-                            try {
-                                KaomojiLibrary.load(
-                                    readAsset = ::readAssetBytes,
-                                    indexAsset = loaded.kaomojiLibrary.indexAsset,
-                                    curated = loaded.kaomoji,
-                                )
-                            } catch (t: Throwable) {
-                                if (loaded.debugLog) Timber.w(t, "Mneko kaomoji library failed")
-                                loaded.kaomoji
-                            }
-                        loaded.copy(kaomoji = merged)
-                    } else {
-                        loaded
-                    }
-                config = ready
-                val emotionModel = loadEmotionModel(ready)
-                if (ready.debugLog && ready.emotion.model?.enabled == true && emotionModel == null) {
-                    Timber.w("Mneko emotion model unavailable, falling back to rules")
+            if (loaded == null) {
+                if (generation == loadGeneration.get()) {
+                    config = null
+                    committer = null
                 }
-                committer = MnekoCommitter(ready, emotionModel)
-                if (ready.debugLog) {
-                    Timber.d("Mneko config loaded, kaomoji=${ready.kaomoji.values.sumOf { it.size }}")
-                }
-            } else if (loaded != null) {
-                if (loaded.debugLog) Timber.d("Mneko disabled by config")
+                return@Thread
+            }
+            val overrides = overridesProvider()
+            val effective = overrides.applyTo(loaded)
+            if (generation != loadGeneration.get()) return@Thread
+            if (!effective.enabled) {
+                config = null
+                committer = null
+                if (effective.debugLog) Timber.d("Mneko disabled by config")
+                return@Thread
+            }
+            val resolved = resolvePools(effective, overrides.kaomojiOverlay)
+            if (generation != loadGeneration.get()) return@Thread
+            val emotionModel = loadEmotionModel(effective)
+            if (effective.debugLog && effective.emotion.model?.enabled == true && emotionModel == null) {
+                Timber.w("Mneko emotion model unavailable, falling back to rules")
+            }
+            if (generation != loadGeneration.get()) return@Thread
+            config = effective
+            committer = MnekoCommitter(effective, emotionModel, resolved)
+            if (effective.debugLog) {
+                Timber.d("Mneko config loaded, kaomoji=${resolved.values.sumOf { it.size }}")
             }
         }.start()
+    }
+
+    /** 材料库开关与自定义内容都不变时复用已解析的池子；精选、自己的与材料库分层保留。 */
+    private fun resolvePools(
+        cfg: MnekoConfig,
+        overlay: MnekoKaomojiOverlay,
+    ): Map<String, KaomojiPool> {
+        val signature = cfg.kaomojiLibrary.enabled to overlay
+        kaomojiPools?.let { cached ->
+            if (kaomojiPoolsSignature == signature) return cached
+        }
+        val fallback = KaomojiLibrary.curatedOnly(cfg.kaomoji, overlay.mine, overlay.hidden)
+        val built =
+            if (cfg.kaomojiLibrary.enabled) {
+                try {
+                    KaomojiLibrary.load(
+                        readAsset = ::readAssetBytes,
+                        indexAsset = cfg.kaomojiLibrary.indexAsset,
+                        curated = cfg.kaomoji,
+                        mine = overlay.mine,
+                        hidden = overlay.hidden,
+                    )
+                } catch (t: Throwable) {
+                    if (cfg.debugLog) Timber.w(t, "Mneko kaomoji library failed")
+                    fallback
+                }
+            } else {
+                fallback
+            }
+        kaomojiPools = built
+        kaomojiPoolsSignature = signature
+        return built
     }
 
     private fun readAssetBytes(path: String): ByteArray? =
@@ -115,7 +187,7 @@ class MnekoRuntime(
         hasCommitSinceFieldStart = false
         val ctx = buildContext(info)
         committer?.let {
-            it.onEditorStarted(currentFieldId)
+            it.onEditorStarted()
             it.onContextUpdated(ctx)
         }
     }
@@ -216,6 +288,8 @@ class MnekoRuntime(
                 debugLog("applied trigger=$trigger")
                 cancelFallback()
                 cancelIdle()
+            } else {
+                debugLog("skipped trigger=$trigger reason=${outcome.reason}")
             }
             outcome.applied
         } catch (t: Throwable) {
@@ -275,18 +349,11 @@ class MnekoRuntime(
         val fieldId = currentFieldId
         val runnable =
             Runnable {
-                val info = service.currentInputEditorInfo ?: return@Runnable
                 if (currentFieldId != fieldId) return@Runnable
-                val ic = service.currentInputConnection ?: return@Runnable
                 // 不检查 isInputViewShown 和 probeBeforeCursor：
                 // 键盘可能已收起（如用户点发送按钮），输入框可能已被清空，
                 // 让 committer 内部根据 getTextBeforeCursor 是否为空来决定是否用 fallbackBuffer 兜底。
-                try {
-                    committer?.onContextUpdated(buildContext(info))
-                    committer?.confirm(MnekoTrigger.TERMINAL_FALLBACK, AndroidCommitSink(ic))
-                } catch (t: Throwable) {
-                    debugLog("fallback failed", t)
-                }
+                confirm(MnekoTrigger.TERMINAL_FALLBACK)
             }
         fallbackRunnable = runnable
         handler.postDelayed(runnable, cfg.terminalFallbackMs)
@@ -308,7 +375,6 @@ class MnekoRuntime(
                         handler.postDelayed(this, delay)
                         return
                     }
-                    val ic = service.currentInputConnection ?: return
                     // 不检查 isInputViewShown 和 probeBeforeCursor，同 scheduleFallback
                     confirm(MnekoTrigger.IDLE_FALLBACK)
                 }
@@ -332,14 +398,23 @@ class MnekoRuntime(
         voiceReturnRunnable = null
     }
 
-    private fun buildContext(info: EditorInfo): MnekoContext =
-        MnekoContext(
+    private fun buildContext(info: EditorInfo): MnekoContext {
+        val packageName = info.packageName.orEmpty()
+        if (packageName.isNotEmpty() && packageName != lastSeenPackage) {
+            lastSeenPackage = packageName
+            try {
+                onPackageSeen(packageName)
+            } catch (t: Throwable) {
+                debugLog("onPackageSeen failed", t)
+            }
+        }
+        return MnekoContext(
             inputType = info.inputType,
             imeOptions = info.imeOptions,
-            packageName = info.packageName.orEmpty(),
+            packageName = packageName,
             asciiMode = safeAsciiMode(),
-            fieldInstanceId = currentFieldId,
         )
+    }
 
     private fun safeAsciiMode(): Boolean =
         try {
@@ -371,7 +446,7 @@ class MnekoRuntime(
     }
 
     private companion object {
-        const val CONFIG_ASSET = "mneko/mneko_config.json"
+        const val RELOAD_DEBOUNCE_MS = 300L
         const val PROBE_LENGTH = 1
     }
 }

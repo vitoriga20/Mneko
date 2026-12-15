@@ -108,14 +108,14 @@ class ThemeGoldenTest :
                 Then("theme header and style scalars are preserved") {
                     theme.name shouldBe "预设"
                     val style = theme.style
-                    style.candidateTextSize shouldBe 22f
+                    style.candidateTextSize shouldBe 24f
                     style.keyHeight shouldBe 44
-                    style.horizontalGap shouldBe 1
+                    style.horizontalGap shouldBe 5
                 }
 
                 Then("color schemes and preset keys are decoded") {
                     theme.presetColorSchemes.size shouldBe 37
-                    theme.presetKeys.size shouldBe 102
+                    theme.presetKeys.size shouldBe 103
                     val brightnessDown = theme.presetKeys.getValue("BRIGHTNESS_DOWN")
                     brightnessDown.label shouldBe "亮度-"
                     brightnessDown.send shouldBe "BRIGHTNESS_DOWN"

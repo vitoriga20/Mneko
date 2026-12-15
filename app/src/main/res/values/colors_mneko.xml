@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025 Mneko contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <!-- 墨青纸感：亮色纸面 -->
+    <color name="mneko_paper">#F3F1EA</color>
+    <color name="mneko_card">#FBFAF6</color>
+    <color name="mneko_ink">#17211E</color>
+    <color name="mneko_accent">#147D78</color>
+    <color name="mneko_line">#D6D6CC</color>
+    <color name="mneko_muted">#69716B</color>
+    <color name="mneko_soft">#E9E7DE</color>
+    <color name="mneko_wash">#EFEEE6</color>
+    <color name="mneko_on_accent">#FBFAF6</color>
+    <color name="mneko_transparent">#00000000</color>
+</resources>

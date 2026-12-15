@@ -276,8 +276,8 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff015ea9
     comment_text_color: 0xff6496c6
 
-  luna:
-    name: 明月／Luna
+  mneko:
+    name: 喵语／Mneko
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0xff000000
     back_color: 0xffffffff
@@ -1076,8 +1076,15 @@ tool_bar:
       padding: 10
     action: Henkan
 
+  mneko_button: &mneko_button
+    foreground:
+      option_styles: ["喵关", "喵开"] # 关=不追加，开=追加后缀与颜文字
+      font_size: 18
+      padding: 10
+    action: Mneko_switch
+
   # 右侧按钮列表（从右向左排列）
-  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button, *simp_button ]
+  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button, *simp_button, *mneko_button ]
 
 #键盘布局
 preset_keyboards:
@@ -3982,6 +3989,7 @@ preset_keys:
   SEARCH: {label: 搜寻, send: SEARCH}
   SLEEP: {label: 休眠, send: SLEEP}
   VOICE_ASSIST: {label: 语音, functional: true, send: VOICE_ASSIST}
+  Mneko_switch: {label: 喵语, send: FUNCTION, command: switch_mneko, toggle: mneko_mode, states: [ 喵关, 喵开 ]}
   VOLUME_DOWN: {label: 音量-, send: VOLUME_DOWN}
   VOLUME_UP: {label: 音量+, send: VOLUME_UP}
   VOLUME_MUTE: {label: 静音, send: VOLUME_MUTE}

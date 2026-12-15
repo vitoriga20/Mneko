@@ -50,6 +50,7 @@ class AppPrefs(
     val candidates = Candidates(shared).register()
     val clipboard = Clipboard(shared).register()
     val advanced = Advanced(shared).register()
+    val mneko: Mneko = Mneko(shared).register()
 
     @Keep
     private val onSharedPreferenceChangeListener =
@@ -86,9 +87,13 @@ class AppPrefs(
     ) : PreferenceDelegateOwner(shared) {
         companion object {
             const val PID = "general__pid"
+            const val SKIP_SETUP = "skip_setup"
         }
 
         val pid = int(PID, 0)
+
+        /** 用户主动跳过或完成配置向导后置位，避免每次冷启动都被引导页拦下。 */
+        val skipSetup = bool(SKIP_SETUP, false)
     }
 
     class General(
@@ -185,7 +190,7 @@ class AppPrefs(
         val useSoftCursor = switch(R.string.use_soft_cursor, USE_SOFT_CURSOR, true)
 
         val hideInputBar = switch(R.string.hide_input_bar, HIDE_INPUT_BAR, false)
-        val hideKeySymbol = switch(R.string.hide_key_symbol, HIDE_KEY_SYMBOL, false)
+        val hideKeySymbol = switch(R.string.hide_key_symbol, HIDE_KEY_SYMBOL, true)
         val hideKeyHint = switch(R.string.hide_key_hint, HIDE_KEY_HINT, false)
 
         val soundOnKeyPress = switch(R.string.sound_on_keypress, SOUND_ON_KEYPRESS, false)
@@ -471,11 +476,17 @@ class AppPrefs(
                 keyboard,
                 candidates,
                 clipboard,
+                mneko,
             ).forEach { category ->
                 category.preferenceDelegates.forEach {
                     it.value.putValueTo(this@edit)
                 }
             }
+            // 自定义颜文字不是 PreferenceDelegate，需要单独搬运，否则换存储后自己写的条目会丢
+            shared.getString(Mneko.USER_KAOMOJI, null)?.let { putString(Mneko.USER_KAOMOJI, it) }
+            // 闸门黑名单与最近应用同样不是 delegate：一个 Set、一个 String，换存储后要一起搬
+            shared.getStringSet(Mneko.BLOCKED_PACKAGES, null)?.let { putStringSet(Mneko.BLOCKED_PACKAGES, it) }
+            shared.getString(Mneko.RECENT_APPS, null)?.let { putString(Mneko.RECENT_APPS, it) }
         }
     }
 }

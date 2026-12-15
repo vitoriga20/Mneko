@@ -1,0 +1,36 @@
+# Rime schema
+# encoding: utf-8
+
+__include: mneko_pinyin.schema:/
+
+schema:
+  schema_id: mneko_pinyin_simp
+  name: 喵语
+  version: "0.22"
+  author:
+    - 佛振 <chen.sst@gmail.com>
+  description: |
+    喵语拼音，简化字输出模式。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: simplification
+    reset: 1
+    states: [ 繁体, 简体 ]
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+
+translator:
+  prism: mneko_pinyin_simp
+
+simplifier:
+  option_name: simplification
+
+key_binder:
+  bindings/+:
+    - { when: always, accept: Control+Shift+4, toggle: simplification }
+    - { when: always, accept: Control+Shift+dollar, toggle: simplification }

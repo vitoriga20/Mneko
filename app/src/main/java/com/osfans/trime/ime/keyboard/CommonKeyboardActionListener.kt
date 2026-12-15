@@ -18,6 +18,7 @@ import com.osfans.trime.core.RimeKeyEvent
 import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.prefs.Mneko
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeManager
@@ -197,6 +198,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     "select_candidate" -> handleSelectCandidate(arg)
                     "switch_hide_key_symbol" -> switchHideKeySymbol()
                     "switch_hide_key_hint" -> switchHideKeyHint()
+                    "switch_mneko" -> switchMneko()
                     else -> handleIntentAction(action.command, arg)
                 }
             }
@@ -311,6 +313,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
             private fun switchHideKeyHint() {
                 val preference = prefs.keyboard.hideKeyHint
                 preference.setValue(!preference.getValue())
+            }
+
+            /** 键盘上直接开关喵语：写入同一份偏好，服务端监听后重载运行时。 */
+            private fun switchMneko() {
+                val preference = prefs.mneko.enabled
+                val enabled = !preference.getValue()
+                preference.setValue(enabled)
+                // 同步给输入栏按钮，让「喵开/喵关」立即切换
+                rime.launchOnReady { api -> api.setRuntimeOption(Mneko.TOGGLE_OPTION, enabled) }
+                service.toast(if (enabled) R.string.mneko_on else R.string.mneko_off)
+                keyboardWindow.refreshColors()
             }
 
             private fun handleSettings(action: KeyAction) {

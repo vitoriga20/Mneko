@@ -42,6 +42,8 @@ data class MnekoConfig(
     val gate: GateConfig,
     val emotion: EmotionConfig,
     @SerialName("kaomoji_library") val kaomojiLibrary: KaomojiLibraryConfig,
+    @SerialName("kaomoji_selection") val kaomojiSelection: KaomojiSelectionConfig,
+    @SerialName("kaomoji_user") val kaomojiUser: KaomojiUserConfig,
     val kaomoji: Map<String, List<String>>,
 )
 
@@ -50,6 +52,25 @@ data class MnekoConfig(
 data class KaomojiLibraryConfig(
     val enabled: Boolean,
     @SerialName("index_asset") val indexAsset: String,
+)
+
+/** 颜文字抽取策略：分层随机与最近去重，避免同一情绪反复出现同一条。 */
+@Serializable
+data class KaomojiSelectionConfig(
+    /** 每个情绪记忆最近抽中的条数，抽新的一条时排除；0 表示不去重。 */
+    @SerialName("avoid_recent") val avoidRecent: Int,
+    /** 走精选层的概率，0 只抽材料库、1 只抽精选；某层为空时自动落到另一层。 */
+    @SerialName("curated_weight") val curatedWeight: Double,
+    /** 走「我的」层的概率，与精选层各自独立；两层之和不得超过 1。 */
+    @SerialName("mine_weight") val mineWeight: Double,
+)
+
+/** 用户自定义颜文字的容量上限，防止覆盖层在 SharedPreferences 里无限膨胀。 */
+@Serializable
+data class KaomojiUserConfig(
+    @SerialName("max_per_mood") val maxPerMood: Int,
+    @SerialName("max_total") val maxTotal: Int,
+    @SerialName("max_hidden") val maxHidden: Int,
 )
 
 /** 语音输入：端侧离线识别参数与外部语音回填追加。 */
@@ -148,6 +169,9 @@ data class LexiconEntry(
 )
 
 object MnekoConfigLoader {
+    /** 出厂配置路径：运行时加载与设置页默认值共用同一个常量。 */
+    const val DEFAULT_ASSET: String = "mneko/mneko_config.json"
+
     /** 提示词 §7：配置文件大小上限。 */
     const val MAX_CONFIG_BYTES: Int = 64 * 1024
 
@@ -193,6 +217,23 @@ object MnekoConfigLoader {
         if (config.kaomojiLibrary.enabled && config.kaomojiLibrary.indexAsset.isBlank()) {
             errors += "kaomoji_library_index_asset"
         }
+        if (config.kaomojiSelection.avoidRecent < 0) {
+            errors += "kaomoji_selection_avoid_recent"
+        }
+        if (config.kaomojiSelection.curatedWeight !in 0.0..1.0) {
+            errors += "kaomoji_selection_curated_weight"
+        }
+        if (config.kaomojiSelection.mineWeight !in 0.0..1.0) {
+            errors += "kaomoji_selection_mine_weight"
+        }
+        if (config.kaomojiSelection.curatedWeight + config.kaomojiSelection.mineWeight > 1.0) {
+            errors += "kaomoji_selection_weight_sum"
+        }
+        if (config.kaomojiUser.maxPerMood <= 0) errors += "kaomoji_user_max_per_mood"
+        if (config.kaomojiUser.maxTotal < config.kaomojiUser.maxPerMood) {
+            errors += "kaomoji_user_max_total"
+        }
+        if (config.kaomojiUser.maxHidden <= 0) errors += "kaomoji_user_max_hidden"
         errors += validateKaomoji(config.kaomoji)
         errors += validateLexicon(config.emotion.lexicon)
         errors += validateLexicon(config.emotion.topicWords)

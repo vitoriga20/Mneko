@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025 Mneko contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <!-- Bottom navigation -->
+    <string name="mneko_ui_tab_home">Home</string>
+    <string name="mneko_ui_tab_input">Input</string>
+    <string name="mneko_ui_tab_mneko">Mneko</string>
+    <string name="mneko_ui_tab_settings">Settings</string>
+
+    <!-- Brand -->
+    <string name="mneko_ui_brand_name">Mneko</string>
+    <string name="mneko_ui_brand_sub">MNEKO / INPUT WITH WARMTH</string>
+    <string name="mneko_ui_local_badge">Local only</string>
+
+    <!-- Home -->
+    <string name="mneko_ui_home_kicker">LOCAL EXPRESSION / 01</string>
+    <string name="mneko_ui_home_title">Make typing,&#10;expressive.</string>
+    <string name="mneko_ui_home_desc">Keep the meaning of your words and leave a fitting place for emotion. Typing, judging and appending all happen on this device.</string>
+    <string name="mneko_ui_section_scheme">Scheme</string>
+    <string name="mneko_ui_scheme_code">SCHEME / ACTIVE</string>
+    <string name="mneko_ui_action_deploy">Deploy</string>
+    <string name="mneko_ui_action_deploy_desc">Apply current config</string>
+    <string name="mneko_ui_action_test">Test input</string>
+    <string name="mneko_ui_action_test_desc">Preview the appended result</string>
+    <string name="mneko_ui_action_test_desc_short">Verify current scheme</string>
+    <string name="mneko_ui_action_dict">User dictionary</string>
+    <string name="mneko_ui_action_dict_desc">%1$d local dictionaries</string>
+    <string name="mneko_ui_section_engine">Expression engine</string>
+    <string name="mneko_ui_engine_code">12 EMOTIONS</string>
+    <string name="mneko_ui_engine_title">Mneko expression engine</string>
+    <string name="mneko_ui_engine_on">On · senses emotion at sentence end</string>
+    <string name="mneko_ui_engine_off">Paused · keeps original text</string>
+    <string name="mneko_ui_preview_meta">Playful / auto append</string>
+    <string name="mneko_ui_preview_local">Processed on device</string>
+    <string name="mneko_ui_engine_footer">12 moods · curated kaomoji</string>
+    <string name="mneko_ui_engine_adjust">Adjust engine</string>
+    <string name="mneko_ui_group_input">Input &amp; data</string>
+    <string name="mneko_ui_group_prefs">Input preferences</string>
+    <string name="mneko_ui_group_more">More</string>
+    <string name="mneko_ui_foot_left">MNEKO / LOCAL FIRST</string>
+    <string name="mneko_ui_foot_right">PRIVACY BY DESIGN</string>
+    <string name="mneko_ui_version">V%1$s</string>
+
+    <!-- Entries -->
+    <string name="mneko_ui_entry_scheme">Schemes</string>
+    <string name="mneko_ui_entry_scheme_desc">Pinyin, double pinyin and deployment</string>
+    <string name="mneko_ui_entry_dict">User dictionary</string>
+    <string name="mneko_ui_entry_dict_desc">Search, add and organize personal entries</string>
+    <string name="mneko_ui_entry_sync">Config / data sync</string>
+    <string name="mneko_ui_entry_sync_desc">Backup, restore and local sync</string>
+    <string name="mneko_ui_entry_mneko_desc">Emotion, thresholds and kaomoji library</string>
+    <string name="mneko_ui_entry_general_desc">Inline coding and Chinese/English input</string>
+    <string name="mneko_ui_entry_keyboard_desc">Sound, vibration, swipe and long press</string>
+    <string name="mneko_ui_entry_candidate_desc">Popup, layout and position</string>
+    <string name="mneko_ui_entry_clipboard_desc">Listening, suggestions and paste behavior</string>
+    <string name="mneko_ui_entry_theme_desc">Paper, midnight and system</string>
+    <string name="mneko_ui_entry_advanced_desc">UI mode, desktop icon and gesture area</string>
+    <string name="mneko_ui_entry_developer_desc">Diagnostics, logs and self-check</string>
+    <string name="mneko_ui_entry_about">About / licenses</string>
+    <string name="mneko_ui_entry_about_desc">Version and licenses</string>
+
+    <!-- Input page -->
+    <string name="mneko_ui_input_kicker">INPUT / LOCAL</string>
+    <string name="mneko_ui_input_title">Input</string>
+    <string name="mneko_ui_input_desc">Schemes, dictionaries and data stay on this device.</string>
+    <string name="mneko_ui_redeploy">Redeploy</string>
+    <string name="mneko_ui_group_input_manage">Input management</string>
+    <string name="mneko_ui_section_deploy_status">Deployment status</string>
+    <string name="mneko_ui_deploy_code">DEPLOYMENT</string>
+    <string name="mneko_ui_deploy_ready">Current scheme is ready</string>
+    <string name="mneko_ui_deploy_pending">Changes pending deployment</string>
+    <string name="mneko_ui_deploy_last">Last deployment</string>
+    <string name="mneko_ui_deploying_format">Deploying %1$d%%</string>
+    <string name="mneko_ui_deploying_title">Building scheme</string>
+    <string name="mneko_ui_deploy_started">Deployment started</string>
+    <string name="mneko_ui_deploy_done">Deployment finished</string>
+    <string name="mneko_ui_deploy_failed">Deployment failed</string>
+
+    <!-- Mneko tab -->
+    <string name="mneko_ui_mneko_kicker">MNEKO / EMOTION LAB</string>
+    <string name="mneko_ui_mneko_desc">Let every sentence keep a bit of real emotion.</string>
+    <string name="mneko_ui_preview_section">Live expression preview</string>
+    <string name="mneko_ui_engine_on_code">ENGINE ON</string>
+    <string name="mneko_ui_engine_off_code">ENGINE OFF</string>
+    <string name="mneko_ui_input_text_label">Enter text</string>
+    <string name="mneko_ui_input_text_hint">Write a sentence and try a mood</string>
+    <string name="mneko_ui_choose_mood">Choose mood</string>
+    <string name="mneko_ui_mood_code">MOOD</string>
+    <string name="mneko_ui_append_preview">Append preview</string>
+    <string name="mneko_ui_full_test">Full test</string>
+    <string name="mneko_ui_engine_settings">Engine settings</string>
+    <string name="mneko_ui_status_confidence">Recognition confidence</string>
+    <string name="mneko_ui_status_ratio">Curated / mine</string>
+    <string name="mneko_ui_status_moods">Moods enabled</string>
+    <string name="mneko_ui_switch_engine">Mneko engine</string>
+
+    <!-- Settings page -->
+    <string name="mneko_ui_settings_kicker">PREFERENCES / ALL</string>
+    <string name="mneko_ui_settings_desc">Tune every input habit until it feels just right.</string>
+
+    <!-- Page headers -->
+    <string name="mneko_ui_kicker_general">GENERAL / INPUT</string>
+    <string name="mneko_ui_desc_general">Manage inline coding, language switching and input suggestions.</string>
+    <string name="mneko_ui_kicker_keyboard">KEYBOARD / TOUCH</string>
+    <string name="mneko_ui_desc_keyboard">Fine-tune key feedback, gestures and landscape typing.</string>
+    <string name="mneko_ui_kicker_candidate">CANDIDATE / WINDOW</string>
+    <string name="mneko_ui_desc_candidate">Choose how the candidate window appears, how dense it is and where it sits.</string>
+    <string name="mneko_ui_kicker_theme">APPEARANCE / PAPER</string>
+    <string name="mneko_ui_desc_theme">Paper light, midnight dark, or follow the system.</string>
+    <string name="mneko_ui_ui_mode_desc">Changes the app interface only, not the keyboard color scheme.</string>
+    <string name="mneko_ui_entry_wizard">Setup wizard</string>
+    <string name="mneko_ui_entry_wizard_desc">Re-check storage, input method and default IME</string>
+    <string name="mneko_ime_default_title">Mneko is enabled, but not the default</string>
+    <string name="mneko_ime_default_message">Mneko is enabled but not the default keyboard. Tap “Change keyboard” and pick Mneko, or open the system keyboard settings.</string>
+    <string name="mneko_ime_open_settings">Open keyboard settings</string>
+    <string name="mneko_ime_change_keyboard">Change keyboard</string>
+    <string name="mneko_ui_kicker_clipboard">CLIPBOARD / LOCAL</string>
+    <string name="mneko_ui_desc_clipboard">Control how clipboard content is stored, suggested and pasted.</string>
+    <string name="mneko_ui_kicker_advanced">ADVANCED / DEVICE</string>
+    <string name="mneko_ui_desc_advanced">Adapt to device forms and system gestures.</string>
+    <string name="mneko_ui_kicker_developer">DEVELOPER / DIAGNOSTICS</string>
+    <string name="mneko_ui_desc_developer">Inspect diagnostics, control logs and export debug information.</string>
+    <string name="mneko_ui_kicker_about">ABOUT / MNEKO</string>
+    <string name="mneko_ui_desc_about">Version information and open source licenses.</string>
+    <string name="mneko_ui_kicker_mneko_settings">ENGINE / THRESHOLD</string>
+    <string name="mneko_ui_desc_mneko_settings">Adjust emotion detection, thresholds and kaomoji sources.</string>
+    <string name="mneko_ui_kicker_sync">DATA / SYNC</string>
+    <string name="mneko_ui_desc_sync">Back up configuration, restore data and manage local sync.</string>
+    <string name="mneko_ui_kicker_license">LICENSES / THIRD PARTY</string>
+    <string name="mneko_ui_desc_license">Open source libraries used by this app.</string>
+    <string name="mneko_ui_kicker_kaomoji">KAOMOJI / LIBRARY</string>
+    <string name="mneko_ui_desc_kaomoji">Browse bundled kaomoji by mood, add your own or hide entries.</string>
+    <string name="mneko_ui_kicker_schemes">SCHEME / RIME</string>
+    <string name="mneko_ui_desc_schemes">Choose the active scheme; redeploy after changes.</string>
+    <string name="mneko_ui_kicker_dictionary">USER DICT / LOCAL</string>
+    <string name="mneko_ui_desc_dictionary">Personal dictionaries stay local.</string>
+    <string name="mneko_ui_kicker_test">LAB / PREVIEW</string>
+    <string name="mneko_ui_desc_test">Validate the current strategy with the real input panel.</string>
+
+    <!-- Schemes -->
+    <string name="mneko_ui_deploy_selected">Deploy selected scheme</string>
+    <string name="mneko_ui_go_test">Go to test input</string>
+    <string name="mneko_ui_no_scheme">No scheme available</string>
+
+    <!-- Dictionary -->
+    <string name="mneko_ui_dict_documents">Dictionary files</string>
+    <string name="mneko_ui_dict_import">Import or restore</string>
+    <string name="mneko_ui_dict_actions">Actions</string>
+    <string name="mneko_ui_dict_empty">No dictionary found</string>
+
+    <!-- Test -->
+    <string name="mneko_ui_test_open">Open test input</string>
+    <string name="mneko_ui_test_strategy">Current strategy</string>
+    <string name="mneko_ui_test_note">The real input panel is used, so results match what the keyboard actually does.</string>
+
+    <!-- Common -->
+    <string name="mneko_ui_sample_sentence">So happy today</string>
+    <string name="mneko_ui_ok">OK</string>
+    <string name="mneko_ui_cancel">Cancel</string>
+</resources>

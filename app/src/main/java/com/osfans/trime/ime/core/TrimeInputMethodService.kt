@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.RectF
@@ -35,6 +36,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import com.osfans.trime.core.KeyModifiers
 import com.osfans.trime.core.KeyValue
 import com.osfans.trime.core.RimeApi
@@ -95,6 +97,12 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     private lateinit var mneko: MnekoRuntime
     private lateinit var voiceEngine: MnekoVoiceEngine
+
+    /** 设置页保存后重载喵语运行时；只响应喵语自己的键。 */
+    private val mnekoSettingsListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (prefs.mneko.isOwnKey(key)) mneko.reload()
+        }
 
     private var lastCommittedText: String = ""
 
@@ -195,8 +203,13 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                 assetsProvider = { assets },
                 textCommitter = { commitText(it) },
                 isComposingProvider = { rime.run { statusCached.isComposing } },
+                overridesProvider = { prefs.mneko.overrides() },
+                // 只记录输入法被谁唤起，不枚举已安装应用，因此不需要包可见性权限
+                onPackageSeen = { prefs.mneko.rememberRecentApp(it) },
             )
         mneko.start()
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .registerOnSharedPreferenceChangeListener(mnekoSettingsListener)
         voiceEngine = MnekoVoiceEngine(this, mneko)
         lifecycleScope.launch {
             jobs.consumeEach { it.join() }
@@ -348,6 +361,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     override fun onDestroy() {
         voiceEngine.cancel()
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .unregisterOnSharedPreferenceChangeListener(mnekoSettingsListener)
         InputFeedbackManager.destroy()
         inputView = null
         recreateInputViewPrefs.forEach {

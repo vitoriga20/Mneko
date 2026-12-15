@@ -74,15 +74,6 @@ class SearchActionRule : GateRule {
     }
 }
 
-/** 软 DENY：单字符即时上屏。 */
-class SingleCharRule : GateRule {
-    override fun evaluate(
-        context: MnekoContext,
-        sentence: String,
-        config: MnekoConfig,
-    ): GateReason? = if (sentence.codePointCount(0, sentence.length) <= 1) GateReason.SINGLE_CHAR else null
-}
-
 /** 软 DENY：超长句。 */
 class TooLongRule : GateRule {
     override fun evaluate(

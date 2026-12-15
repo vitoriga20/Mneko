@@ -9,11 +9,11 @@
   "terminal_max_chars": 4,
   "max_scan_chars": 200,
   "max_sentence_chars": 60,
-  "min_cjk_chars": 3,
-  "min_cjk_ratio": 0.35,
+  "min_cjk_chars": 1,
+  "min_cjk_ratio": 0.2,
   "paste_burst_chars": 8,
-  "terminal_fallback_ms": 400,
-  "idle_fallback_ms": 600,
+  "terminal_fallback_ms": 250,
+  "idle_fallback_ms": 300,
   "recent_applied_ttl_ms": 5000,
   "recent_applied_limit": 16,
   "voice": {
@@ -107,6 +107,16 @@
   "kaomoji_library": {
     "enabled": false,
     "index_asset": "mneko/kaomoji/index.json"
+  },
+  "kaomoji_selection": {
+    "avoid_recent": 1,
+    "curated_weight": 0.5,
+    "mine_weight": 0.2
+  },
+  "kaomoji_user": {
+    "max_per_mood": 200,
+    "max_total": 1000,
+    "max_hidden": 2000
   },
   "kaomoji": {
     "happy": ["(＾▽＾)"],

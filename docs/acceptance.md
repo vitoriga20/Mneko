@@ -35,18 +35,18 @@
 | 项 | 命令 | 结果 |
 |---|---|---|
 | 硬编码/合规扫描 | `python tools/check_hardcode.py` | **通过** |
-| 材料库合规扫描 | 同上（含 `assets/mneko/kaomoji` 计数/长度/Emoji/重复/写死条目） | **通过**，12 个分类文件共 21,019 条 |
+| 材料库合规扫描 | 同上（含 `assets/mneko/kaomoji` 计数/长度/Emoji/重复/写死条目） | **通过**，12 个分类文件共 1,657 条（清洗后只留热门站与老牌词库的干净条目） |
 | Manifest 无 INTERNET | 由扫描脚本覆盖 | **通过** |
 | 配置大小/颜文字/Emoji 校验 | 扫描脚本 + `MnekoConfigLoader.validate` | **通过** |
 | Kotlin 编译 | `gradle :app:compileDebugKotlin` | **BUILD SUCCESSFUL** |
 | 单元测试 | `gradle :app:testDebugUnitTest` | **448 tests, 0 failures**（全量） |
-| 材料库合并 | `KaomojiLibraryTest`（含真实 assets 加载） | **通过**：12 类细情绪共 21,019 条，neutral 为空，全部 ≤16 码点且无 Emoji |
+| 材料库合并 | `KaomojiLibraryTest`（含真实 assets 加载） | **通过**：12 类细情绪合并后共 1,449 条（材料库 1,657 条、精选 64 条，去重后入池），neutral 只保留精选 6 条，全部 ≤16 码点且无 Emoji |
 | 情绪模型训练 | `python materials/emotion_model/train.py` | **通过**：生成 8,685 条原创语料，剔除评估集重合 185 条后训练 8,500 条；旧留出集 77.8%，全新留出集 67.2%；模型 433,476 bytes，sha256 `cb747c7c...9ff1` |
 | 情绪模型加载 | `EmotionModelTest` + `MnekoConfigTest` | **通过**：资产 sha256 与配置一致，12 类可选，推理与 Python 训练侧一致 |
 | 模型主导融合 | `EmotionFusionTest` + `MnekoCommitterTest` | **通过**：模型可覆盖规则细分类，模型 neutral 时抑制颜文字，低置信/无特征自动回退规则 |
 | arm64 Debug APK | `gradle :app:assembleDebug -PbuildABI=arm64-v8a -x :app:installOpenCCData` | **BUILD SUCCESSFUL**（约 18.6 MB，含真实 Rime 共享数据） |
 | 真机安装/启用 | `adb install -r` + `ime enable/set` | **成功**，默认输入法为 `com.osfans.trime.debug/...TrimeInputMethodService` |
-| Rime 部署 | 主界面刷新按钮 / `am broadcast ... .action.DEPLOY` | **成功**，`luna_pinyin`、`luna_pinyin_simp`、`stroke` 共 3 个方案 `3 success, 0 failure` |
+| Rime 部署 | 主界面刷新按钮 / `am broadcast ... .action.DEPLOY` | **成功**，`mneko_pinyin`、`mneko_pinyin_simp`、`stroke` 共 3 个方案 `3 success, 0 failure` |
 
 ## 真机实测（2026-11-20）
 
@@ -59,8 +59,19 @@
 | 多行框收起键盘 | 微信多行框输入「好累啊」不带标点 → 收起键盘 | 追加一次：`好累啊喵 (－o－) .zZ` |
 | 重复收起键盘 | 重新唤起后再次收起（文本未变） | 不重复追加（精确文本幂等） |
 | 光标在颜文字内部 | 光标点进上次插入的 `(－o－)` 中间再收起键盘 | 判重跳过，不插入到句子中间 |
-| 无标点停顿追加 | 短信输入框输入「哈利好」（无标点）后静置 3s，键盘不收起 | 自动变「哈利好喵」；`idle_fallback_ms=2000` 生效 |
+| 无标点停顿追加 | 微信/短信输入框输入「哈利好」（无标点）后静置约 0.5s，键盘不收起 | 自动变「哈利好喵」；`idle_fallback_ms=300` 生效 |
 | 端侧语音追加 | 长按空格说话，松手结束，播放中文语音「今天好累啊。」 | 上屏「今天好累呀喵 ( - _ - ) zzZ」，无分词空格、单次追加，6s 后无重复 |
+
+## 真机回归（2026-11-29，微信「文件传输助手」）
+
+| 场景 | 输入 | 结果 |
+|---|---|---|
+| 发送前结算 | 选词后 250ms 内点「发送」 | 发出「好的喵 (・ω・)」，后缀在发送前已插入 |
+| 两字消息 | 「好了」静置 0.5s | 「好了喵 (´・ω・`)」 |
+| 单字消息 | 「好」静置 0.5s | 「好喵 (・ω・)」 |
+| 多行框回车换行 | 「喜爱见」后立刻按回车 | 换行前变「喜爱见喵 (´ω｀)」，发送后后缀保留 |
+| 清空后重发同句 | 发送「好的喵」后再输入「好的」 | 再次追加为「好的喵 (´ω｀)」 |
+| 已知余量 | 选词后远快于 300ms 点发送 | 300ms 内实测可追加；极端连发仍可能抢在结算前，属于该实现的上限 |
 
 ## 自测效果（2026-11-21，无语音）
 
@@ -124,3 +135,80 @@
 - 每次 `adb install -r` 后 ColorOS 会把默认输入法切回百度输入法，需要重新 `ime set`；首次启动还会进引导页，测试时需跳过。
 - 跨字段幂等窗口为 5s，另有"追加后光标前文本完全未变"的精确幂等兜底。
 - 物理键盘 ENTER 由宿主直接处理，输入法不可见，不在覆盖范围。
+
+## 应用内设置自检（2026-11-29，JVM 侧）
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| Kotlin 编译 | `gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin` | **BUILD SUCCESSFUL** |
+| 喵语单测 | `gradle :app:testDebugUnitTest --tests "com.osfans.trime.mneko.*"` | **151 tests, 0 failures**（含新增 `MnekoOverridesTest` 6 项） |
+| 硬编码/资产自检 | `python tools/check_hardcode.py` | **Mneko 扫描通过** |
+
+## 应用内设置真机验收（2026-11-29）
+
+设备：PKG110 / arm64-v8a，Debug 包 `com.osfans.trime.debug`，`adb install -r` 后 `ime set` 为默认输入法。
+
+| 场景 | 操作 | 结果 |
+|---|---|---|
+| 设置入口 | 主界面 → 喵语 | 进入「喵语」页，显示出厂值：启用开、材料库开、搜索框关、已屏蔽 3 个应用、3 条、30%、60%、35% |
+| 滑块持久化 | 最近去重窗口 3 → 5 → 7 | `shared_prefs` 写入 `mneko__avoid_recent=5/7`，页面回显同步 |
+| 保存即生效 | 改滑块后不重启应用 | logcat 出现 `Mneko config loaded, kaomoji=1449`，运行时已重载 |
+| 总开关关闭 | 关闭「启用喵语」 | 日志 `Mneko disabled by config`；短信框输入「哈利哈里」后不追加，子项全部置灰 |
+| 总开关恢复 | 重新打开「启用喵语」 | 同进程内立即恢复，输入「哈利哈喽」后追加为 `哈利哈喽喵 (´・ω・`)` |
+| 材料库开关 | 关闭 / 打开内置材料库 | 重载日志中的总数 1449 → **64** → 1449，池缓存按开关重建 |
+| 搜索框开关 | 打开「搜索框里也追加」 | `mneko__allow_in_search=true`；在搜索框输入后追加，关闭后同一输入框不追加 |
+| 不追加的应用 | 进「不追加的应用」勾选当前应用 | 候选 = 最近输入目标 ∪ 出厂黑名单，显示「应用名 · 包名」；确定后 `mneko__blocked_packages` 写入完整列表，回到该应用输入不再追加 |
+| 黑名单回退 | 全部取消勾选后确定 | 写入空集合，该应用恢复追加；把覆盖改回与出厂一致时不落盘，继续跟随配置默认值 |
+| 随机不重样 | 同一情绪两次触发 | 分别追加 `(･ω･)` 与 `(´・ω・`)`，不再固定同一条 |
+| 恢复默认 | 点「恢复默认」 | `mneko__*` 键全部清空，页面回到 3 条 / 30% / 20% / 60% / 35%、搜索框关、黑名单回出厂三项，运行时按出厂值重载；`mneko__user_kaomoji` 与 `mneko__recent_apps` 不受影响 |
+| 默认值回显 | 打开设置页后退出 | 开关不再把默认值写进覆盖层（仅真实改过的键保留） |
+| 键盘内开关 | 输入栏工具栏点「喵开」 | 按钮变「喵关」，`mneko__enabled=false`，日志 `Mneko disabled by config` |
+| 关闭后输入 | 关闭状态输入「哈利哈喽」并停顿 | 文本保持「哈利哈喽」，不追加后缀与颜文字，行为与普通输入法一致 |
+| 重新开启 | 再点「喵关」 | 同进程内恢复，输入追加为 `哈利哈喽喵 (・ω・)` |
+| 设置页与键盘联动 | 设置页关闭/开启总开关后回到键盘 | 工具栏按钮同步变为「喵关」/「喵开」，不需要重开键盘 |
+| 开关跨重启保持 | 隐藏再弹出键盘 | 按钮按 `mneko__enabled` 显示，不会因 Rime 选项默认值而回退 |
+
+### 真机待验证
+
+| 项 | 说明 |
+|---|---|
+| 语音追加与设置联动 | 关闭总开关后语音是否同步停用，需真人说话验证 |
+| 连续 20 句快速拖动滑块 | 观察防抖重载下的内存与掉帧 |
+
+## 颜文字库（2026-11-29，JVM 侧）
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| Kotlin 编译 | `gradle :app:compileDebugKotlin` | **BUILD SUCCESSFUL** |
+| 喵语单测 | `gradle :app:testDebugUnitTest --tests "com.osfans.trime.mneko.*"` | **181 tests, 0 failures**（含新增 `MnekoKaomojiOverlayTest` 与三层池、禁用过滤用例） |
+| 硬编码/资产自检 | `python tools/check_hardcode.py` | **Mneko 扫描通过** |
+| 调试打包 | `gradle :app:assembleDebug` | 失败于 `installOpenCCData`：`src/main/jni/librime/deps/opencc/data` 目录缺失（librime 子模块未拉取），与本轮改动无关 |
+
+### 真机验收（2026-11-29，PKG110 / ColorOS）
+
+| 场景 | 操作 | 结果 |
+|---|---|---|
+| 总览 | 设置 → 喵语 → 颜文字库 | 12 类齐全，分类名取自 `index.json`；「喜欢」显示“属于 卖萌”，「害怕」「痛苦」显示“属于 难过”；「日常」标注“中性只在精选层抽取” |
+| 模型能力 | 查看顶部标注 | “模型可判定：开心、卖萌、喜欢、害羞、生气、难过、害怕、痛苦、累困、无语、惊讶、日常”，与 `model.json` 的 labels 一致 |
+| 详情 | 进入「开心」 | 标题“开心 · 模型可判定 · 共 221 条”，精选在前、材料库在后并带层级标签 |
+| 搜索 | 输入 `=^` | 列表即时过滤为 `(=^･ω･^=)` 等匹配项 |
+| 添加 | FAB 输入 `(=test=)` 后确定 | 条数 221 → 222，条目带「我的」标签，`mneko__user_kaomoji` 落盘为 `{"mine":{"happy":["(=test=)"]}}` |
+| 从其他分类选择 | FAB → 从其他分类选择 → 生气 → 点 `(￣^￣)` | 面板列出除「开心」外的 11 类及条数；选中后回到「开心」，条数 221 → 222，`(￣^￣)` 落在「我的」层，落盘同上格式 |
+| 长按自定义 | 长按 `(=test=)` | 菜单项「删除」 |
+| 长按内置 | 长按 `(＾▽＾)` | 菜单项「不再使用」；执行后条目消失、条数 -1，落盘 `{"hidden":["(＾▽＾)"]}` |
+| 占比收敛 | 把「我的占比」拖到 100% | 确认后显示 70%，精选 30% 不变；「默认」按钮回到 20% |
+| 管理分组 | 连续执行「恢复全部禁用」「清空我的颜文字」 | 两次均正确写入 `{}`，后一次不会覆盖前一次 |
+
+### 真机发现并修复
+
+1. **添加对话框崩溃**：`MaterialAlertDialogBuilder` 在项目 AppCompat 主题下取不到 `attr/colorSurface`，点 FAB 直接 FATAL。改用项目统一的 `androidx.appcompat.app.AlertDialog`。
+2. **管理项互相覆盖**：两个清空项使用了渲染时的覆盖层快照，连续操作会把前一次结果覆盖回去。改为点击当下重新读取覆盖层，并在保存后刷新页面。
+3. **选择面板空白**：`DialogFragment` 用自定义 `Dialog` + `setContentView` 时 Fragment 没有自己的视图，`onViewCreated` 不会回调，标题、分类列表都没初始化。初始化挪到 `onCreateDialog`，window 尺寸改在 `onStart` 设置。
+
+### 真机待验证
+
+| 项 | 说明 |
+|---|---|
+| 上屏抽取 | adb 注入的按键无法驱动 Trime 自绘键盘，需手动打字确认能抽到自己添加的条目 |
+| 拦截提示 | 超 16 码点、含 Emoji、重复条目三条错误提示未逐一走查 |
+| 列表性能 | happy（221 条）/ cute（221 条）分类长列表滚动与搜索的帧率 |

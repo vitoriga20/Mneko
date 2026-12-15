@@ -20,9 +20,9 @@ import com.osfans.trime.core.data.DataStorageMode
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
-import com.osfans.trime.ui.common.PaddingPreferenceFragment
 import com.osfans.trime.ui.common.withLoadingDialog
 import com.osfans.trime.ui.main.MainViewModel
+import com.osfans.trime.ui.main.mneko.MnekoFormFragment
 import com.osfans.trime.util.ResourceUtils
 import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
@@ -34,7 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ProfileSettingsFragment : PaddingPreferenceFragment() {
+class ProfileSettingsFragment : MnekoFormFragment() {
     private val viewModel: MainViewModel by activityViewModels()
     private val prefs = AppPrefs.defaultInstance().profile
     private var dataStorageMode by prefs.dataStorageMode

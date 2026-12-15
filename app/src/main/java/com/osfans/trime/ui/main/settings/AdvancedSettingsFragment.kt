@@ -11,6 +11,8 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.annotation.Keep
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.data.prefs.PreferenceDelegateFragment
@@ -40,6 +42,11 @@ class AdvancedSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInst
         super.onCreate(savedInstanceState)
         uiMode.registerOnChangeListener(onUiModeChange)
         showAppIcon.registerOnChangeListener(onShowAppIconChange)
+    }
+
+    override fun onPreferenceUiCreated(screen: PreferenceScreen) {
+        // 外观模式已挪到主题页，这里不再重复展示。
+        screen.findPreference<Preference>(AppPrefs.Advanced.UI_MODE)?.isVisible = false
     }
 
     override fun onDestroy() {

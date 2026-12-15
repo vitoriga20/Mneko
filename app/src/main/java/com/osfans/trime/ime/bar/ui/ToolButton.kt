@@ -15,6 +15,7 @@ import android.graphics.drawable.StateListDrawable
 import android.graphics.drawable.shapes.OvalShape
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
@@ -208,18 +209,27 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
             singleStyle
         }
 
-        // drawable: local image or iconics
+        // drawable: app 内置矢量图 / 主题图片 / iconics 字体
         var useLocalImage = false
-        val drawable = if (IMAGE_PATTERN.matches(style)) {
-            useLocalImage = true
-            scope.drawable(style)
-        } else if (style.startsWith("ic@")) {
-            val icon = "cmd_${style.substring(3)}"
-            IconicsDrawable(context, icon).apply {
-                sizeDp = fontSize.toInt()
+        val resName = style.takeIf { it.startsWith(RES_PREFIX) }?.substring(RES_PREFIX.length)
+        val resId = resName
+            ?.let { context.resources.getIdentifier(it, "drawable", context.packageName) }
+            ?: 0
+        val drawable = when {
+            resId != 0 -> ContextCompat.getDrawable(context, resId)
+            IMAGE_PATTERN.matches(style) -> {
+                useLocalImage = true
+                scope.drawable(style)
             }
-        } else {
-            null
+
+            style.startsWith("ic@") -> {
+                val icon = "cmd_${style.substring(3)}"
+                IconicsDrawable(context, icon).apply {
+                    sizeDp = fontSize.toInt()
+                }
+            }
+
+            else -> null
         }
 
         if (drawable != null) { // image icon
@@ -236,5 +246,8 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
 
     companion object {
         private val IMAGE_PATTERN = ".*\\.(png|jpg|gif|webp)$".toRegex()
+
+        /** 引用应用内 drawable 的前缀，例如 res@mneko_ime_tool_menu。 */
+        private const val RES_PREFIX = "res@"
     }
 }

@@ -80,6 +80,18 @@ class DialogSeekBarPreference : DialogPreference {
         if (it) this@DialogSeekBarPreference.value = value
     }
 
+    /** 当前生效值：供自定义设置界面直接读取，避免依赖摘要文本解析。 */
+    val currentValue: Int get() = value
+
+    /** 自定义界面拖动滑块时写入：走统一变更回调并同步内部值。 */
+    fun updateValue(newValue: Int) {
+        val fitted = newValue.coerceIn(min, max)
+        if (fitted == value) return
+        if (!callChangeListener(fitted)) return
+        persistInt(fitted)
+        notifyChanged()
+    }
+
     override fun setDefaultValue(defaultValue: Any?) {
         super.setDefaultValue(defaultValue)
         default = defaultValue as? Int ?: 0

@@ -13,5 +13,4 @@ data class MnekoContext(
     val imeOptions: Int,
     val packageName: String,
     val asciiMode: Boolean,
-    val fieldInstanceId: Long,
 )

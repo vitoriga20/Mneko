@@ -22,7 +22,8 @@ import kotlin.math.sqrt
  * 模型文件缺失、校验失败或格式异常时由调用方静默回退规则引擎。
  */
 class EmotionModel private constructor(
-    private val labels: List<Mood>,
+    /** 模型实际输出的细情绪集合，界面据此如实标注“模型能判哪几类”。 */
+    val labels: List<Mood>,
     private val minN: Int,
     private val maxN: Int,
     private val temperature: Double,

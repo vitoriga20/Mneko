@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025 Mneko contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <!-- 底部导航 -->
+    <string name="mneko_ui_tab_home">首页</string>
+    <string name="mneko_ui_tab_input">输入</string>
+    <string name="mneko_ui_tab_mneko">喵语</string>
+    <string name="mneko_ui_tab_settings">设置</string>
+
+    <!-- 品牌 -->
+    <string name="mneko_ui_brand_name">喵语</string>
+    <string name="mneko_ui_brand_sub">MNEKO / INPUT WITH WARMTH</string>
+    <string name="mneko_ui_local_badge">本地运行</string>
+
+    <!-- 首页 -->
+    <string name="mneko_ui_home_kicker">LOCAL EXPRESSION / 01</string>
+    <string name="mneko_ui_home_title">把输入，&#10;变成表达。</string>
+    <string name="mneko_ui_home_desc">保留文字的本意，也为情绪留一个恰好的位置。输入、判断与追加都在本机完成。</string>
+    <string name="mneko_ui_section_scheme">输入方案</string>
+    <string name="mneko_ui_scheme_code">SCHEME / ACTIVE</string>
+    <string name="mneko_ui_action_deploy">部署</string>
+    <string name="mneko_ui_action_deploy_desc">应用当前配置</string>
+    <string name="mneko_ui_action_test">测试输入</string>
+    <string name="mneko_ui_action_test_desc">即时查看追加结果</string>
+    <string name="mneko_ui_action_test_desc_short">验证当前方案</string>
+    <string name="mneko_ui_action_dict">用户词库</string>
+    <string name="mneko_ui_action_dict_desc">%1$d 个本地词典</string>
+    <string name="mneko_ui_section_engine">表达引擎</string>
+    <string name="mneko_ui_engine_code">12 EMOTIONS</string>
+    <string name="mneko_ui_engine_title">喵语表达引擎</string>
+    <string name="mneko_ui_engine_on">已开启 · 在句尾感知情绪</string>
+    <string name="mneko_ui_engine_off">已暂停 · 保留原始输入</string>
+    <string name="mneko_ui_preview_meta">轻快 / 自动追加</string>
+    <string name="mneko_ui_preview_local">仅本机处理</string>
+    <string name="mneko_ui_engine_footer">12 类情绪 · 精选颜文字库</string>
+    <string name="mneko_ui_engine_adjust">调整引擎</string>
+    <string name="mneko_ui_group_input">输入与数据</string>
+    <string name="mneko_ui_group_prefs">输入偏好</string>
+    <string name="mneko_ui_group_more">其他</string>
+    <string name="mneko_ui_foot_left">MNEKO / LOCAL FIRST</string>
+    <string name="mneko_ui_foot_right">PRIVACY BY DESIGN</string>
+    <string name="mneko_ui_version">V%1$s</string>
+
+    <!-- 入口 -->
+    <string name="mneko_ui_entry_scheme">输入方案</string>
+    <string name="mneko_ui_entry_scheme_desc">拼音、双拼与部署管理</string>
+    <string name="mneko_ui_entry_dict">用户词库</string>
+    <string name="mneko_ui_entry_dict_desc">搜索、新增与整理个人词条</string>
+    <string name="mneko_ui_entry_sync">配置 / 数据同步</string>
+    <string name="mneko_ui_entry_sync_desc">备份、恢复与本地同步</string>
+    <string name="mneko_ui_entry_mneko_desc">情绪、阈值与颜文字库</string>
+    <string name="mneko_ui_entry_general_desc">编码内嵌与中英文输入</string>
+    <string name="mneko_ui_entry_keyboard_desc">声音、振动、滑动与长按</string>
+    <string name="mneko_ui_entry_candidate_desc">弹出窗口、布局与位置</string>
+    <string name="mneko_ui_entry_clipboard_desc">监听、建议与粘贴行为</string>
+    <string name="mneko_ui_entry_theme_desc">纸感亮色、午夜暗色与系统</string>
+    <string name="mneko_ui_entry_advanced_desc">UI 模式、桌面图标与手势区域</string>
+    <string name="mneko_ui_entry_developer_desc">诊断、日志与演示自检</string>
+    <string name="mneko_ui_entry_about">关于 / 开源许可</string>
+    <string name="mneko_ui_entry_about_desc">版本与许可说明</string>
+
+    <!-- 输入页 -->
+    <string name="mneko_ui_input_kicker">INPUT / LOCAL</string>
+    <string name="mneko_ui_input_title">输入</string>
+    <string name="mneko_ui_input_desc">方案、词库与数据，都留在本机。</string>
+    <string name="mneko_ui_redeploy">重新部署</string>
+    <string name="mneko_ui_group_input_manage">输入管理</string>
+    <string name="mneko_ui_section_deploy_status">部署状态</string>
+    <string name="mneko_ui_deploy_code">DEPLOYMENT</string>
+    <string name="mneko_ui_deploy_ready">当前方案可以正常使用</string>
+    <string name="mneko_ui_deploy_pending">配置变更待部署</string>
+    <string name="mneko_ui_deploy_last">上次部署</string>
+    <string name="mneko_ui_deploying_format">部署中 %1$d%%</string>
+    <string name="mneko_ui_deploying_title">正在构建输入方案</string>
+    <string name="mneko_ui_deploy_started">开始部署当前输入方案</string>
+    <string name="mneko_ui_deploy_done">部署完成</string>
+    <string name="mneko_ui_deploy_failed">部署失败</string>
+
+    <!-- 喵语页 -->
+    <string name="mneko_ui_mneko_kicker">MNEKO / EMOTION LAB</string>
+    <string name="mneko_ui_mneko_desc">让每句话保留一点真实情绪。</string>
+    <string name="mneko_ui_preview_section">实时表达预览</string>
+    <string name="mneko_ui_engine_on_code">ENGINE ON</string>
+    <string name="mneko_ui_engine_off_code">ENGINE OFF</string>
+    <string name="mneko_ui_input_text_label">输入文字</string>
+    <string name="mneko_ui_input_text_hint">写一句话，试试不同情绪</string>
+    <string name="mneko_ui_choose_mood">选择情绪</string>
+    <string name="mneko_ui_mood_code">MOOD</string>
+    <string name="mneko_ui_append_preview">追加预览</string>
+    <string name="mneko_ui_full_test">完整测试</string>
+    <string name="mneko_ui_engine_settings">引擎设置</string>
+    <string name="mneko_ui_status_confidence">识别置信度</string>
+    <string name="mneko_ui_status_ratio">精选 / 我的颜文字</string>
+    <string name="mneko_ui_status_moods">已启用情绪</string>
+    <string name="mneko_ui_switch_engine">喵语总开关</string>
+
+    <!-- 设置页 -->
+    <string name="mneko_ui_settings_kicker">PREFERENCES / ALL</string>
+    <string name="mneko_ui_settings_desc">把每一项输入习惯，调到刚刚好。</string>
+
+    <!-- 页面标题 -->
+    <string name="mneko_ui_kicker_general">GENERAL / INPUT</string>
+    <string name="mneko_ui_desc_general">管理编码内嵌、语言切换与输入建议。</string>
+    <string name="mneko_ui_kicker_keyboard">KEYBOARD / TOUCH</string>
+    <string name="mneko_ui_desc_keyboard">细调按键反馈、手势和横屏输入体验。</string>
+    <string name="mneko_ui_kicker_candidate">CANDIDATE / WINDOW</string>
+    <string name="mneko_ui_desc_candidate">设置候选窗口的呈现方式、信息密度和位置。</string>
+    <string name="mneko_ui_kicker_theme">APPEARANCE / PAPER</string>
+    <string name="mneko_ui_desc_theme">纸感亮色、午夜暗色，或跟随系统。</string>
+    <string name="mneko_ui_ui_mode_desc">只改变应用界面，不影响键盘配色。</string>
+    <string name="mneko_ui_entry_wizard">配置向导</string>
+    <string name="mneko_ui_entry_wizard_desc">重新检查存储、输入法与默认输入法</string>
+    <string name="mneko_ime_default_title">喵语已启用，但还不是默认输入法</string>
+    <string name="mneko_ime_default_message">喵语已启用，但还不是默认键盘。点「立即更改键盘」并在弹出的选择器里选喵语，也可以去系统的键盘设置里更改。</string>
+    <string name="mneko_ime_open_settings">打开键盘设置</string>
+    <string name="mneko_ime_change_keyboard">立即更改键盘</string>
+    <string name="mneko_ui_kicker_clipboard">CLIPBOARD / LOCAL</string>
+    <string name="mneko_ui_desc_clipboard">控制剪贴数据的保存、建议与粘贴行为。</string>
+    <string name="mneko_ui_kicker_advanced">ADVANCED / DEVICE</string>
+    <string name="mneko_ui_desc_advanced">适配设备形态与系统手势。</string>
+    <string name="mneko_ui_kicker_developer">DEVELOPER / DIAGNOSTICS</string>
+    <string name="mneko_ui_desc_developer">查看诊断状态，控制日志与导出调试信息。</string>
+    <string name="mneko_ui_kicker_about">ABOUT / MNEKO</string>
+    <string name="mneko_ui_desc_about">版本信息与开源许可。</string>
+    <string name="mneko_ui_kicker_mneko_settings">ENGINE / THRESHOLD</string>
+    <string name="mneko_ui_desc_mneko_settings">调整情绪判断、阈值与颜文字来源。</string>
+    <string name="mneko_ui_kicker_sync">DATA / SYNC</string>
+    <string name="mneko_ui_desc_sync">备份配置、恢复数据并管理本地同步。</string>
+    <string name="mneko_ui_kicker_license">LICENSES / THIRD PARTY</string>
+    <string name="mneko_ui_desc_license">本应用使用的开源组件。</string>
+    <string name="mneko_ui_kicker_kaomoji">KAOMOJI / LIBRARY</string>
+    <string name="mneko_ui_desc_kaomoji">按情绪浏览内置颜文字，也可以添加自己的条目或停用条目。</string>
+    <string name="mneko_ui_kicker_schemes">SCHEME / RIME</string>
+    <string name="mneko_ui_desc_schemes">选择当前使用的主方案，变更后需要重新部署。</string>
+    <string name="mneko_ui_kicker_dictionary">USER DICT / LOCAL</string>
+    <string name="mneko_ui_desc_dictionary">个人词典只在本地管理。</string>
+    <string name="mneko_ui_kicker_test">LAB / PREVIEW</string>
+    <string name="mneko_ui_desc_test">用真实输入面板验证当前策略。</string>
+
+    <!-- 方案 -->
+    <string name="mneko_ui_deploy_selected">部署所选方案</string>
+    <string name="mneko_ui_go_test">前往测试输入</string>
+    <string name="mneko_ui_no_scheme">暂无可用方案</string>
+
+    <!-- 词库 -->
+    <string name="mneko_ui_dict_documents">词典文件</string>
+    <string name="mneko_ui_dict_import">导入或恢复</string>
+    <string name="mneko_ui_dict_actions">操作</string>
+    <string name="mneko_ui_dict_empty">没有找到词典</string>
+
+    <!-- 测试 -->
+    <string name="mneko_ui_test_open">打开测试输入</string>
+    <string name="mneko_ui_test_strategy">当前策略</string>
+    <string name="mneko_ui_test_note">使用真实输入面板，结果与键盘实际行为一致。</string>
+
+    <!-- 通用 -->
+    <string name="mneko_ui_sample_sentence">今天也要开心呀</string>
+    <string name="mneko_ui_ok">确定</string>
+    <string name="mneko_ui_cancel">取消</string>
+</resources>

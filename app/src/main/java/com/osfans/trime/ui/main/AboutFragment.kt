@@ -13,13 +13,13 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
-import com.osfans.trime.ui.common.PaddingPreferenceFragment
+import com.osfans.trime.ui.main.mneko.MnekoFormFragment
 import com.osfans.trime.util.Const
 import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.formatDateTime
 
-class AboutFragment : PaddingPreferenceFragment() {
+class AboutFragment : MnekoFormFragment() {
 
     @SuppressLint("UseKtx")
     override fun onCreatePreferences(

@@ -39,7 +39,6 @@ class ContextGate(
                     AsciiModeRule(),
                     // 软 DENY
                     SearchActionRule(),
-                    SingleCharRule(),
                     TooLongRule(),
                     AlreadyMeowRule(tracker),
                     CommandMentionRule(),

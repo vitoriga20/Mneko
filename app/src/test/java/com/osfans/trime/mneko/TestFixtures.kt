@@ -24,24 +24,21 @@ object TestFixtures {
         imeOptions: Int = 0,
         packageName: String = "com.example.chat",
         asciiMode: Boolean = false,
-        fieldInstanceId: Long = 1L,
     ): MnekoContext =
         MnekoContext(
             inputType = inputType,
             imeOptions = imeOptions,
             packageName = packageName,
             asciiMode = asciiMode,
-            fieldInstanceId = fieldInstanceId,
         )
 
     fun committer(
         config: MnekoConfig = config(),
-        fieldInstanceId: Long = 1L,
         model: EmotionModel? = null,
     ): MnekoCommitter =
         MnekoCommitter(config, model).also {
-            it.onEditorStarted(fieldInstanceId)
-            it.onContextUpdated(context(fieldInstanceId = fieldInstanceId))
+            it.onEditorStarted()
+            it.onContextUpdated(context())
         }
 }
 

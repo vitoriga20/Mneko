@@ -11,12 +11,12 @@ import androidx.annotation.Keep
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
-import com.osfans.trime.ui.common.PaddingPreferenceFragment
+import com.osfans.trime.ui.main.mneko.MnekoFormFragment
 import kotlinx.coroutines.launch
 
 abstract class PreferenceDelegateFragment(
     private val preferenceProvider: PreferenceDelegateProvider,
-) : PaddingPreferenceFragment() {
+) : MnekoFormFragment() {
     private val visibility = mutableMapOf<String, Boolean>()
 
     // it would be better to declare the dependency relationship, rather than reevaluating on each value changed

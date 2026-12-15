@@ -10,11 +10,21 @@ import androidx.navigation.NavController
 import androidx.navigation.createGraph
 import androidx.navigation.fragment.fragment
 import com.osfans.trime.R
+import com.osfans.trime.ui.main.mneko.MnekoHomeFragment
+import com.osfans.trime.ui.main.mneko.MnekoInputFragment
+import com.osfans.trime.ui.main.mneko.MnekoLabFragment
+import com.osfans.trime.ui.main.mneko.MnekoSettingsListFragment
+import com.osfans.trime.ui.main.mneko.MnekoTestFragment
+import com.osfans.trime.ui.main.mneko.MnekoSchemeFragment
+import com.osfans.trime.ui.main.mneko.MnekoDictionaryFragment
 import com.osfans.trime.ui.main.settings.AdvancedSettingsFragment
 import com.osfans.trime.ui.main.settings.CandidatesSettingsFragment
 import com.osfans.trime.ui.main.settings.ClipboardSettingsFragment
 import com.osfans.trime.ui.main.settings.GeneralSettingsFragment
 import com.osfans.trime.ui.main.settings.KeyboardSettingsFragment
+import com.osfans.trime.ui.main.settings.MnekoSettingsFragment
+import com.osfans.trime.ui.main.settings.mneko.MnekoKaomojiDetailFragment
+import com.osfans.trime.ui.main.settings.mneko.MnekoKaomojiFragment
 import com.osfans.trime.ui.main.settings.ProfileSettingsFragment
 import com.osfans.trime.ui.main.settings.schema.SchemaListFragment
 import com.osfans.trime.ui.main.settings.theme.ThemeSettingsFragment
@@ -29,6 +39,24 @@ sealed class NavigationRoute : Parcelable {
     data object Main : NavigationRoute()
 
     @Serializable
+    data object InputTab : NavigationRoute()
+
+    @Serializable
+    data object MnekoTab : NavigationRoute()
+
+    @Serializable
+    data object SettingsTab : NavigationRoute()
+
+    @Serializable
+    data object Test : NavigationRoute()
+
+    @Serializable
+    data object Scheme : NavigationRoute()
+
+    @Serializable
+    data object Dictionary : NavigationRoute()
+
+    @Serializable
     data object SchemaList : NavigationRoute()
 
     @Serializable
@@ -36,6 +64,18 @@ sealed class NavigationRoute : Parcelable {
 
     @Serializable
     data object Profile : NavigationRoute()
+
+    @Serializable
+    data object Mneko : NavigationRoute()
+
+    @Serializable
+    data object MnekoKaomoji : NavigationRoute()
+
+    /** [mood] 为 [com.osfans.trime.mneko.emotion.Mood.configName]。 */
+    @Serializable
+    data class MnekoKaomojiDetail(
+        val mood: String,
+    ) : NavigationRoute()
 
     @Serializable
     data object General : NavigationRoute()
@@ -68,8 +108,32 @@ sealed class NavigationRoute : Parcelable {
         fun createGraph(controller: NavController) = controller.createGraph(Main) {
             val ctx = controller.context
 
-            fragment<MainFragment, Main> {
+            fragment<MnekoHomeFragment, Main> {
                 label = ctx.getString(R.string.trime_app_name)
+            }
+
+            fragment<MnekoInputFragment, InputTab> {
+                label = ctx.getString(R.string.mneko_ui_tab_input)
+            }
+
+            fragment<MnekoLabFragment, MnekoTab> {
+                label = ctx.getString(R.string.mneko_ui_tab_mneko)
+            }
+
+            fragment<MnekoSettingsListFragment, SettingsTab> {
+                label = ctx.getString(R.string.mneko_ui_tab_settings)
+            }
+
+            fragment<MnekoTestFragment, Test> {
+                label = ctx.getString(R.string.mneko_ui_action_test)
+            }
+
+            fragment<MnekoSchemeFragment, Scheme> {
+                label = ctx.getString(R.string.mneko_ui_entry_scheme)
+            }
+
+            fragment<MnekoDictionaryFragment, Dictionary> {
+                label = ctx.getString(R.string.mneko_ui_entry_dict)
             }
 
             fragment<SchemaListFragment, SchemaList> {
@@ -80,6 +144,18 @@ sealed class NavigationRoute : Parcelable {
             }
             fragment<ProfileSettingsFragment, Profile> {
                 label = ctx.getString(R.string.profile)
+            }
+
+            fragment<MnekoSettingsFragment, Mneko> {
+                label = ctx.getString(R.string.mneko)
+            }
+
+            fragment<MnekoKaomojiFragment, MnekoKaomoji> {
+                label = ctx.getString(R.string.mneko_kaomoji_library)
+            }
+
+            fragment<MnekoKaomojiDetailFragment, MnekoKaomojiDetail> {
+                label = ctx.getString(R.string.mneko_kaomoji_library)
             }
 
             fragment<GeneralSettingsFragment, General> {

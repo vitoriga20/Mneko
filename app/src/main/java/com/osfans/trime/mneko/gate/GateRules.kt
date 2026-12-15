@@ -16,31 +16,33 @@ class SecurityVariantRule : GateRule {
         context: MnekoContext,
         sentence: String,
         config: MnekoConfig,
-    ): GateReason? {
-        val cls = context.inputType and AndroidInputTypes.TYPE_MASK_CLASS
-        val variation = context.inputType and AndroidInputTypes.TYPE_MASK_VARIATION
-        if (cls == AndroidInputTypes.TYPE_CLASS_NUMBER) {
-            return if (variation == AndroidInputTypes.TYPE_NUMBER_VARIATION_PASSWORD) {
-                GateReason.PASSWORD
-            } else {
-                GateReason.NUMBER_ONLY
-            }
-        }
-        if (cls == AndroidInputTypes.TYPE_CLASS_PHONE) return GateReason.PHONE
-        if (cls != AndroidInputTypes.TYPE_CLASS_TEXT) return null
-        return when (variation) {
-            AndroidInputTypes.TYPE_TEXT_VARIATION_PASSWORD,
-            AndroidInputTypes.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-            AndroidInputTypes.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            -> GateReason.PASSWORD
+    ): GateReason? = protectedInputReason(context.inputType)
+}
 
-            AndroidInputTypes.TYPE_TEXT_VARIATION_URI -> GateReason.URI
-            AndroidInputTypes.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            AndroidInputTypes.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
-            -> GateReason.EMAIL
-
-            else -> null
+internal fun protectedInputReason(inputType: Int): GateReason? {
+    val cls = inputType and AndroidInputTypes.TYPE_MASK_CLASS
+    val variation = inputType and AndroidInputTypes.TYPE_MASK_VARIATION
+    if (cls == AndroidInputTypes.TYPE_CLASS_NUMBER) {
+        return if (variation == AndroidInputTypes.TYPE_NUMBER_VARIATION_PASSWORD) {
+            GateReason.PASSWORD
+        } else {
+            GateReason.NUMBER_ONLY
         }
+    }
+    if (cls == AndroidInputTypes.TYPE_CLASS_PHONE) return GateReason.PHONE
+    if (cls != AndroidInputTypes.TYPE_CLASS_TEXT) return null
+    return when (variation) {
+        AndroidInputTypes.TYPE_TEXT_VARIATION_PASSWORD,
+        AndroidInputTypes.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+        AndroidInputTypes.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+        -> GateReason.PASSWORD
+
+        AndroidInputTypes.TYPE_TEXT_VARIATION_URI -> GateReason.URI
+        AndroidInputTypes.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+        AndroidInputTypes.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+        -> GateReason.EMAIL
+
+        else -> null
     }
 }
 

@@ -19,11 +19,11 @@
 | `max_sentence_chars` | int | 60 | 超长句不处理（视为正文/粘贴） |
 | `min_cjk_chars` | int | 1 | 整句最少汉字数；1 表示单字消息也会追加 |
 | `min_cjk_ratio` | double | 0.2 | 汉字占非空白字符的最低比例 |
-| `paste_burst_chars` | int | 8 | 单次光标长度「突然变长」超过该值即判为粘贴；变短（宿主清空输入框）不算粘贴 |
+| `paste_burst_chars` | int | 8 | 无快照调用时拦截光标异常增长。运行时以剪贴板来源和当前快照共同防止误写 |
 | `terminal_fallback_ms` | long | 250 | 句末标点兜底触发的等待时间 |
-| `idle_fallback_ms` | long | 300 | 无标点时“停止输入”多久自动结算；拼音组字期间不计时。取值要短于“选词→点发送”的手指移动时间，否则消息会先发出去 |
-| `recent_applied_ttl_ms` | long | 5000 | 跨字段幂等窗口：同一 App 内同句在该时间内不重复追加 |
-| `recent_applied_limit` | int | 16 | 跨字段幂等记录上限，超出后淘汰最早记录 |
+| `idle_fallback_ms` | long | 300 | 无标点的停顿时间。组字、退格、改变选区或继续输入会作废旧任务。宿主提前发送时允许漏加，不回填 |
+| `recent_applied_ttl_ms` | long | 5000 | 旧版兼容字段。去重按有效输入轮次执行，清空重输不受时间窗限制 |
+| `recent_applied_limit` | int | 16 | 旧版兼容字段。已取消跨输入框历史记录 |
 | `allow_in_search` | bool | false | 是否允许在 `IME_ACTION_SEARCH` 输入框追加；设置页「搜索框里也追加」可覆盖 |
 | `blocked_packages` | string[] | termux / vscode | 命中即整句跳过；设置页「不追加的应用」可按完整列表覆盖（取消勾选即真正解除，不是追加） |
 
@@ -32,7 +32,7 @@
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `enabled` | bool | true | 语音输入总开关 |
-| `return_append_delay_ms` | long | 350 | 外部语音输入法写入整句后，切回喵语键盘时延迟多久追加 |
+| `return_append_delay_ms` | long | 350 | 旧版兼容字段。停用外部回填推断，只有当前录音会话能触发语音追加 |
 | `result_max_chars` | int | 120 | 单次识别结果最多采纳的字符数 |
 | `record_max_ms` | long | 15000 | 单次录音上限（长按不松手时的保护） |
 
@@ -50,7 +50,7 @@
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `kaomoji_min_confidence` | double | 0.60 | 规则判定 ≥ 该置信度输出情绪 + 颜文字 |
-| `neutral_max_confidence` | double | 0.35 | 低于该值视为 neutral，仅加喵 |
+| `neutral_max_confidence` | double | 0.35 | 低于该值使用中性池，池为空时仅加喵 |
 | `weights.*` | double/int | 见文件 | 规则权重：标点、语气词、程度词、重复字符、短句/长句修正 |
 | `interjections` | string[] | 啦/呀/呢… | 语气词表 |
 | `lexicon` | entry[] | 好耶/烦/累… | 情绪词典：`words`、`emotion`、`weight`，可选 `mood` |
@@ -76,7 +76,7 @@
 模型为主、规则兜底：
 - 同时满足 `min_confidence` 与 `min_margin` 时，采用模型给出的 12 类细情绪；
 - 模型不自信、无命中特征、未加载或校验失败时，采用规则引擎结果；
-- 模型给出 neutral 且足够自信时，本次只追加固定后缀，不追加颜文字；
+- 模型给出 neutral 时，使用中性池；
 - 模型主导的判定不再套用 `kaomoji_min_confidence`，其阈值由 `min_confidence` / `min_margin` 负责。
 
 模型由 `materials/emotion_model/train.py` 训练并导出，语料为本项目原创，训练脚本与 `report.json` 一并入库。
@@ -121,7 +121,7 @@
 ## kaomoji
 
 按 12 个细分类分组的精选变体数组：`happy` `cute` `love` `shy` `angry` `sad` `fear` `pain` `tired` `speechless` `surprised` `neutral`。
-`neutral` 必须为空；`love`/`shy` 属于 cute 粗类，`fear`/`pain` 属于 sad 粗类。细分类没有变体时，选择器自动回退到粗类变体。
+`neutral` 可配置精选条目；`love`/`shy` 属于 cute 粗类，`fear`/`pain` 属于 sad 粗类。细分类没有变体时，选择器自动回退到粗类变体。
 材料库加载后与精选分层保留：精选一层、材料库一层，两层互不重复。
 
 约束（加载时校验，违反即禁用）：
@@ -129,7 +129,7 @@
 - 不含换行/制表符；
 - 不含 Emoji（U+1F000–U+1FAFF、U+2600–U+27BF、变体选择符、ZWJ、肤色修饰符）；
 - 不同情绪之间不得重复；
-- `neutral` 必须为空数组。
+- `neutral` 可配置精选条目。
 
 材料库条目在加载时按同一套红线过滤（超长、含 Emoji、重复直接丢弃）。
 `tools/check_hardcode.py` 会额外扫描 `assets/mneko/kaomoji`，校验清单计数、长度、Emoji、跨分类重复，并确认源码没有写死材料库条目。

@@ -16,22 +16,22 @@ class TextInjectorTest :
                 val sink = FakeTextSink("今天好累。")
                 val injector = TextInjector()
                 val outcome =
-                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL)
+                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL, config.maxScanChars)
                 outcome.result shouldBe InjectResult.APPLIED
                 sink.snapshot() shouldBe "今天好累喵 (－_－) zzZ。"
             }
         }
 
         Given("deleteSurroundingText 无效") {
-            Then("降级为 after_terminal 且标点只出现一次") {
+            Then("保留原标点，不发起删除") {
                 val sink = FakeTextSink("今天好累。").apply { ignoreDeletesOnce = true }
                 val injector = TextInjector()
                 val outcome =
-                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL)
+                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL, config.maxScanChars)
                 outcome.result shouldBe InjectResult.APPLIED
                 outcome.insertedSuffix shouldBe "喵 (－_－) zzZ"
-                injector.downgraded shouldBe true
-                sink.snapshot() shouldBe "今天好累。喵 (－_－) zzZ"
+                sink.deletes shouldBe 0
+                sink.snapshot() shouldBe "今天好累喵 (－_－) zzZ。"
             }
         }
 
@@ -40,7 +40,7 @@ class TextInjectorTest :
                 val sink = FakeTextSink("今天好累。").apply { maxTextLength = cursor + 3 }
                 val injector = TextInjector()
                 val outcome =
-                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL)
+                    injector.inject(sink, "。", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL, config.maxScanChars)
                 outcome.result shouldBe InjectResult.ABORTED
                 sink.snapshot() shouldBe "今天好累。"
             }
@@ -51,7 +51,7 @@ class TextInjectorTest :
                 val sink = FakeTextSink("今天好累。")
                 val injector = TextInjector()
                 val outcome =
-                    injector.inject(sink, "。", "喵", config.separator, InsertMode.AFTER_TERMINAL)
+                    injector.inject(sink, "。", "喵", config.separator, InsertMode.AFTER_TERMINAL, config.maxScanChars)
                 outcome.result shouldBe InjectResult.APPLIED
                 sink.snapshot() shouldBe "今天好累。 喵"
             }
@@ -62,7 +62,7 @@ class TextInjectorTest :
                 val sink = FakeTextSink("今天好累明天早起。", cursorIndex = 4)
                 val injector = TextInjector()
                 val outcome =
-                    injector.inject(sink, "", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL)
+                    injector.inject(sink, "", "喵 (－_－) zzZ", config.separator, InsertMode.BEFORE_TERMINAL, config.maxScanChars)
                 outcome.result shouldBe InjectResult.APPLIED
                 sink.snapshot() shouldBe "今天好累喵 (－_－) zzZ明天早起。"
             }

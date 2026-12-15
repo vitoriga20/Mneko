@@ -46,6 +46,72 @@ class TextInjectorTest :
             }
         }
 
+        Given("撤销必须核实实际内容") {
+            fun attempt(sink: CommitSink) =
+                TextInjector().inject(sink, "。", "喵 (好)", " ", InsertMode.BEFORE_TERMINAL, 8)
+
+            Then("长文本、非末尾光标和删除返回 false 时仅移除本轮片段") {
+                val raw = "上文".repeat(12) + "。下文"
+                val caret = raw.length - 2
+                val editor = FakeTextSink(raw, caret).apply { maxTextLength = raw.length + 2 }
+                val sink = object : CommitSink by editor {
+                    override fun deleteSurroundingText(beforeLength: Int) = false
+                }
+                attempt(sink).result shouldBe InjectResult.ABORTED
+                editor.snapshot() shouldBe raw
+                editor.cursor shouldBe caret
+                editor.rangeClears shouldBe 1
+            }
+
+            Then("删除返回失败但文字已撤回，无需再次处理") {
+                val editor = FakeTextSink("好。").apply { maxTextLength = 4 }
+                val sink = object : CommitSink by editor {
+                    override fun deleteSurroundingText(beforeLength: Int): Boolean {
+                        editor.deleteSurroundingText(beforeLength)
+                        return false
+                    }
+                }
+                attempt(sink).result shouldBe InjectResult.ABORTED
+                editor.snapshot() shouldBe "好。"
+                editor.cursor shouldBe 2
+                editor.rangeClears shouldBe 0
+            }
+
+            Then("删除只执行一部分、等长替换或读取失效均不再改写") {
+                for (change in 0..2) {
+                    val editor = FakeTextSink("好。").apply { maxTextLength = 4 }
+                    val sink = object : CommitSink by editor {
+                        override fun deleteSurroundingText(beforeLength: Int): Boolean {
+                            when (change) {
+                                0 -> editor.deleteSurroundingText(1)
+                                1 -> editor.text[1] = '新'
+                                2 -> editor.unreadable = true
+                            }
+                            return true
+                        }
+                    }
+                    attempt(sink).result shouldBe InjectResult.UNCERTAIN
+                    editor.rangeClears shouldBe 0
+                    editor.writes shouldBe 1
+                    editor.snapshot() shouldBe listOf("好喵。", "好新 。", "好喵 。")[change]
+                }
+            }
+
+            Then("无标点和标点后追加也能精确清除") {
+                for (mark in listOf("", "。")) {
+                    val editor = FakeTextSink("好" + mark).apply {
+                        maxTextLength = text.length + 2
+                        ignoreDeletes = true
+                    }
+                    val result = TextInjector().inject(editor, mark, "喵 (好)", " ", InsertMode.AFTER_TERMINAL, 8)
+                    result.result shouldBe InjectResult.ABORTED
+                    editor.snapshot() shouldBe "好" + mark
+                    editor.cursor shouldBe 1 + mark.length
+                    editor.rangeClears shouldBe 1
+                }
+            }
+        }
+
         Given("after_terminal") {
             Then("在标点后补分隔符与喵") {
                 val sink = FakeTextSink("今天好累。")

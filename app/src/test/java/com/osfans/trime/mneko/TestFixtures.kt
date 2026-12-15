@@ -51,6 +51,8 @@ class FakeTextSink(
     var cursor: Int = cursorIndex
     var ignoreDeletes: Boolean = false
     var ignoreDeletesOnce: Boolean = false
+    var ignoreRangeClears = false
+    var rangeClears = 0
 
     /** 非空时，写入总长度不会超过该值（模拟 maxLength）。 */
     var maxTextLength: Int? = null
@@ -82,6 +84,16 @@ class FakeTextSink(
         val start = (cursor - beforeLength).coerceAtLeast(0)
         text.delete(start, cursor)
         cursor = start
+        return true
+    }
+
+    override fun clearRange(start: Int, expected: EditorSnapshot, limit: Int): Boolean {
+        rangeClears++
+        if (read(limit) != expected) return false
+        if (!ignoreRangeClears) {
+            text.delete(start, expected.cursor)
+            cursor = start
+        }
         return true
     }
 

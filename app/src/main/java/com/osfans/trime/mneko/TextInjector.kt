@@ -14,6 +14,8 @@ interface CommitSink {
     fun read(limit: Int): EditorSnapshot?
     fun moveTo(position: Int): Boolean
     fun deleteSurroundingText(beforeLength: Int): Boolean
+    /** Empty only the verified suffix range ending at [expected]'s caret. */
+    fun clearRange(start: Int, expected: EditorSnapshot, limit: Int): Boolean
     fun commitText(text: String): Boolean
 }
 
@@ -49,12 +51,15 @@ class TextInjector {
             val start = original.cursor - mark.length
             val left = original.before.dropLast(mark.length)
             val right = (mark + original.after).take(limit)
-            if (mark.isNotEmpty()) {
+            val insertionPoint = if (mark.isNotEmpty()) {
                 val moved = sink.moveTo(start)
                 val actual = sink.read(limit) ?: return uncertain
                 if (actual == original) return abort
                 if (actual.cursor != start || !actual.before.endsWith(left) || actual.after != right) return uncertain
                 if (!moved) return restore(sink, original, mark, limit)
+                actual
+            } else {
+                original
             }
 
             // An editor may accept a prefix even when the return value is false.
@@ -63,11 +68,21 @@ class TextInjector {
             val count = actual.cursor - start
             if (count !in 0..suffix.length || actual.after != right) return uncertain
             val inserted = suffix.take(count)
-            if (!actual.before.endsWith((left + inserted).takeLast(limit))) return uncertain
+            if (count > limit || actual.before != (insertionPoint.before + inserted).takeLast(limit)) return uncertain
             if (!accepted || count != suffix.length) {
-                if (count > 0 && !sink.deleteSurroundingText(count)) return uncertain
-                val check = sink.read(limit) ?: return uncertain
-                if (check.cursor != start || !check.before.endsWith(left) || check.after != right) return uncertain
+                if (count > 0) {
+                    // A successful return can mean the request was only queued. Trust readback.
+                    sink.deleteSurroundingText(count)
+                    val afterDelete = sink.read(limit) ?: return uncertain
+                    if (afterDelete == actual) {
+                        // Exactly one fallback, only if the entire observed fragment is unchanged.
+                        if (!sink.clearRange(start, actual, limit)) return uncertain
+                        if (sink.read(limit) != insertionPoint) return uncertain
+                    } else if (afterDelete != insertionPoint) {
+                        // Partial deletion or an external edit: never guess another range.
+                        return uncertain
+                    }
+                }
                 return restore(sink, original, mark, limit)
             }
             if (mark.isNotEmpty()) {

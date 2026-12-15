@@ -101,12 +101,33 @@ class StabilityTest : BehaviorSpec({
                 sink.snapshot() shouldBe "$text。"
             }
         }
-        Then("C17 拒绝撤销时停用当前会话，不重试、不删原标点") {
-            val sink = FakeTextSink("$text。").apply { ignoreDeletes = true; maxTextLength = 7 }
+        Then("C17 上限 43 且删除无效时，精确清除两个残留字符并恢复光标") {
+            repeat(100) {
+                val original = text.repeat(10) + "。"
+                val sink = FakeTextSink(original).apply { ignoreDeletes = true; maxTextLength = 43 }
+                val c = TestFixtures.committer(cfg)
+                c.onTextCommitted(original)
+                c.confirm(enter, sink).applied shouldBe false
+                sink.snapshot() shouldBe original
+                sink.cursor shouldBe 41
+                sink.writes shouldBe 1
+                sink.deletes shouldBe 1
+                sink.rangeClears shouldBe 1
+                c.suspended shouldBe false
+            }
+        }
+        Then("C17 删除和区间替换均无效时停用当前会话，不重试、不删原标点") {
+            val sink = FakeTextSink("$text。").apply {
+                ignoreDeletes = true
+                ignoreRangeClears = true
+                maxTextLength = 7
+            }
             val c = TestFixtures.committer(cfg)
             c.onTextCommitted("$text。")
             c.confirm(enter, sink).applied shouldBe false
             sink.snapshot() shouldBe (text + "喵 。")
+            sink.rangeClears shouldBe 1
+            c.suspended shouldBe true
             c.onTextCommitted(text)
             c.confirm(enter, sink).applied shouldBe false
             sink.writes shouldBe 1

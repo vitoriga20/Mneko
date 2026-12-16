@@ -36,24 +36,14 @@ class MnekoRuntime(
     @Volatile
     private var committer: MnekoCommitter? = null
 
-    private var fieldCounter = 0L
-    private var currentFieldId = -1L
-    private var fallbackRunnable: Runnable? = null
-    private var idleRunnable: Runnable? = null
-    private var voiceReturnRunnable: Runnable? = null
-
-    /** 本轮输入会话内是否由本输入法提交过文字；用于区分“用户刚输入过”和“旧文本原样收起键盘”。 */
-    private var hasCommitSinceFieldStart = false
-
-    /** 键盘收起时读到的光标前文本，用于判断语音输入法是否在本输入法不活跃期间写入了新句。 */
-    private var lastHiddenText: String? = null
-    private var lastHiddenPackage: String = ""
+    private val session = InputSession()
+    private var timer: Runnable? = null
+    private var connection: InputConnection? = null
+    private var editorSuspended = false
+    private var voiceSnapshot: EditorSnapshot? = null
 
     /** 上一次上报过的目标包名：只在切换应用时写一次历史，避免每次唤起都落盘。 */
     private var lastSeenPackage: String = ""
-
-    /** 语音识别界面打开期间收起键盘，不应触发追加，等识别结果回来再统一处理。 */
-    private var voicePending = false
 
     /** 配置重载的防抖任务：设置页拖动滑块会连续写值，只重载最后一次。 */
     private var reloadRunnable: Runnable? = null
@@ -76,61 +66,45 @@ class MnekoRuntime(
         loadNow()
     }
 
-    /** 设置页保存后调用：防抖重载，下一次输入即用新配置。 */
     fun reload() {
+        invalidate()
+        loadGeneration.incrementAndGet()
+        config = null
+        committer = null
         reloadRunnable?.let { handler.removeCallbacks(it) }
-        val task =
-            Runnable {
-                reloadRunnable = null
-                cancelFallback()
-                cancelIdle()
-                loadNow()
-            }
-        reloadRunnable = task
-        handler.postDelayed(task, RELOAD_DEBOUNCE_MS)
+        reloadRunnable = Runnable { loadNow() }.also { handler.postDelayed(it, RELOAD_DEBOUNCE_MS) }
+    }
+
+    fun close() {
+        onEditorFinished()
+        loadGeneration.incrementAndGet()
+        reloadRunnable?.let { handler.removeCallbacks(it) }
     }
 
     private fun loadNow() {
         val generation = loadGeneration.incrementAndGet()
         Thread {
-            val loaded =
-                try {
-                    assetsProvider().open(MnekoConfigLoader.DEFAULT_ASSET).use { MnekoConfigLoader.load(it) }
-                } catch (_: Throwable) {
-                    null
+            runCatching {
+                val loaded = assetsProvider().open(MnekoConfigLoader.DEFAULT_ASSET).use { MnekoConfigLoader.load(it) }
+                    ?: return@Thread
+                val overrides = overridesProvider()
+                val effective = overrides.applyTo(loaded)
+                if (!effective.enabled || generation != loadGeneration.get()) return@Thread
+                val pools = resolvePools(effective, overrides.kaomojiOverlay)
+                val model = runCatching { loadEmotionModel(effective) }.getOrNull()
+                val ready = MnekoCommitter(effective, model, pools)
+                handler.post {
+                    if (generation == loadGeneration.get()) {
+                        config = effective
+                        committer = ready
+                    }
                 }
-            if (loaded == null) {
-                if (generation == loadGeneration.get()) {
-                    config = null
-                    committer = null
-                }
-                return@Thread
-            }
-            val overrides = overridesProvider()
-            val effective = overrides.applyTo(loaded)
-            if (generation != loadGeneration.get()) return@Thread
-            if (!effective.enabled) {
-                config = null
-                committer = null
-                if (effective.debugLog) Timber.d("Mneko disabled by config")
-                return@Thread
-            }
-            val resolved = resolvePools(effective, overrides.kaomojiOverlay)
-            if (generation != loadGeneration.get()) return@Thread
-            val emotionModel = loadEmotionModel(effective)
-            if (effective.debugLog && effective.emotion.model?.enabled == true && emotionModel == null) {
-                Timber.w("Mneko emotion model unavailable, falling back to rules")
-            }
-            if (generation != loadGeneration.get()) return@Thread
-            config = effective
-            committer = MnekoCommitter(effective, emotionModel, resolved)
-            if (effective.debugLog) {
-                Timber.d("Mneko config loaded, kaomoji=${resolved.values.sumOf { it.size }}")
-            }
+            }.onFailure { Timber.w("Mneko configuration unavailable") }
         }.start()
     }
 
     /** 材料库开关与自定义内容都不变时复用已解析的池子；精选、自己的与材料库分层保留。 */
+    @Synchronized
     private fun resolvePools(
         cfg: MnekoConfig,
         overlay: MnekoKaomojiOverlay,
@@ -179,223 +153,111 @@ class MnekoRuntime(
     }
 
     fun onEditorStarted(info: EditorInfo) {
-        fieldCounter++
-        currentFieldId = fieldCounter
-        cancelFallback()
-        cancelIdle()
-        cancelVoiceReturn()
-        hasCommitSinceFieldStart = false
-        val ctx = buildContext(info)
-        committer?.let {
-            it.onEditorStarted()
-            it.onContextUpdated(ctx)
-        }
+        invalidate()
+        editorSuspended = false
+        committer?.onEditorStarted()
+        buildContext(info)
     }
 
     fun onInputViewStarted(info: EditorInfo) {
-        committer?.onContextUpdated(buildContext(info))
-        scheduleVoiceReturnAppend(info)
-    }
-
-    fun onTextCommitted(text: String) {
-        hasCommitSinceFieldStart = true
-        val c = committer ?: return
-        try {
-            c.onTextCommitted(text)
-            val cfg = config ?: return
-            if (!cfg.enabled) return
-            if (endsWithTerminal(text, cfg)) {
-                scheduleFallback(cfg)
-            } else {
-                scheduleIdleFallback(cfg)
-            }
-        } catch (t: Throwable) {
-            debugLog("onTextCommitted failed", t)
-        }
-    }
-
-    fun onConfirmEnter() {
-        cancelFallback()
-        cancelIdle()
-        confirm(MnekoTrigger.ENTER)
-    }
-
-    fun onFinishInput(finishingInput: Boolean) {
-        cancelFallback()
-        cancelIdle()
-        cancelVoiceReturn()
-        val ic = service.currentInputConnection ?: return
-        if (voicePending) {
-            rememberHiddenTail(ic)
-            return
-        }
-        // 收起键盘（finishingInput=false）时，只有本轮确实输入过内容才追加；
-        // 单纯重新唤起键盘又收起旧文本不应触发。
-        if (!finishingInput && !hasCommitSinceFieldStart) {
-            rememberHiddenTail(ic)
-            return
-        }
-        // 不检查 probeBeforeCursor：QQ 等应用发送消息后会立即清空输入框，
-        // getTextBeforeCursor 返回空字符串，此时应让 committer 回退到 fallbackBuffer 兜底。
-        confirm(if (finishingInput) MnekoTrigger.FINISH_INPUT else MnekoTrigger.KEYBOARD_HIDE)
-        rememberHiddenTail(ic)
+        invalidate()
+        buildContext(info)
     }
 
     fun onEditorFinished() {
-        cancelFallback()
-        cancelIdle()
-        cancelVoiceReturn()
+        invalidate()
         committer?.onEditorFinished()
     }
 
-    /** 打开系统语音识别前调用，标记这段时间的键盘收起不算“说完一句”。 */
-    fun beginVoiceInput() {
-        cancelFallback()
-        cancelIdle()
-        voicePending = true
+    fun invalidate() {
+        timer?.let { handler.removeCallbacks(it) }
+        timer = null
+        session.cancel()
+        connection = null
+        voiceSnapshot = null
     }
 
-    /** 系统语音识别回调：先把结果上屏，再立即按情绪追加。 */
-    fun onVoiceResult(text: String?) {
-        voicePending = false
+    fun onSelectionChanged(start: Int, end: Int) {
+        val expected = session.pending?.snapshot ?: voiceSnapshot ?: return
+        if (start != end || start != expected.cursor) invalidate()
+    }
+
+    private fun editor(): AndroidCommitSink? {
+        if (editorSuspended) return null
+        val c = committer ?: return null
+        val info = service.currentInputEditorInfo ?: return null
+        val ctx = buildContext(info)
+        if (!c.canRead(ctx)) return null
+        c.onContextUpdated(ctx)
+        return AndroidCommitSink(service.currentInputConnection ?: return null)
+    }
+
+    fun onTextCommitted(text: String, source: InputSource) {
+        invalidate()
+        if (!source.eligible || text.isBlank()) return
         val cfg = config ?: return
-        if (!cfg.voice.enabled) return
-        val raw = text?.trim().orEmpty()
-        if (raw.isEmpty()) return
-        if (service.currentInputConnection == null) return
-        val value = VoiceText.compact(raw).take(cfg.voice.resultMaxChars)
-        if (value.isEmpty()) return
-        try {
-            textCommitter(value)
-        } catch (t: Throwable) {
-            debugLog("voice commit failed", t)
+        val sink = editor() ?: return
+        val snapshot = sink.read(cfg.maxScanChars) ?: return
+        if (!snapshot.before.endsWith(text) || snapshot.before.isBlank()) return
+        connection = service.currentInputConnection
+        committer?.onTextCommitted(text)
+        val task = session.schedule(snapshot, cfg)
+        if (source == InputSource.VOICE) {
+            confirm(MnekoTrigger.VOICE_INPUT)
             return
         }
-        confirm(MnekoTrigger.VOICE_INPUT)
+        timer = Runnable {
+            if (session.pending !== task) return@Runnable
+            if (!service.isInputViewShown) {
+                invalidate()
+                return@Runnable
+            }
+            confirm(task.trigger, task)
+        }.also { handler.postDelayed(it, task.delayMs) }
     }
 
-    /** 当前语音配置；配置未就绪或语音关闭时返回 null。 */
+    fun onConfirmEnter() = confirm(MnekoTrigger.ENTER)
+
+    fun onFinishInput(finishingInput: Boolean) {
+        if (!finishingInput && service.isInputViewShown) confirm(MnekoTrigger.KEYBOARD_HIDE)
+        invalidate()
+    }
+
+    private fun confirm(trigger: MnekoTrigger, expected: InputSession.Task? = session.pending) {
+        val task = session.take(expected) ?: return
+        val current = connection
+        invalidate()
+        if (current == null || current !== service.currentInputConnection || safeComposing()) return
+        runCatching {
+            val sink = editor() ?: return
+            val active = committer ?: return
+            active.confirm(trigger, sink, task.snapshot)
+            if (active.suspended) editorSuspended = true
+        }.onFailure { debugLog("confirmation skipped") }
+    }
+
     fun voiceConfig(): VoiceConfig? = config?.voice?.takeIf { it.enabled }
 
-    private fun confirm(trigger: MnekoTrigger): Boolean {
-        val c = committer ?: return false
-        val info = service.currentInputEditorInfo ?: return false
-        val ic = service.currentInputConnection ?: return false
-        return try {
-            c.onContextUpdated(buildContext(info))
-            val outcome = c.confirm(trigger, AndroidCommitSink(ic))
-            if (outcome.applied) {
-                debugLog("applied trigger=$trigger")
-                cancelFallback()
-                cancelIdle()
-            } else {
-                debugLog("skipped trigger=$trigger reason=${outcome.reason}")
-            }
-            outcome.applied
-        } catch (t: Throwable) {
-            debugLog("confirm failed", t)
-            false
-        }
+    fun beginVoiceInput(): Long? {
+        invalidate()
+        val cfg = config ?: return null
+        if (!service.isInputViewShown || safeComposing()) return null
+        voiceSnapshot = editor()?.read(cfg.maxScanChars) ?: return null
+        connection = service.currentInputConnection
+        return session.beginVoice()
     }
 
-    /**
-     * 键盘重新出现时，若光标前文本在本输入法不活跃期间被外部写入整句（典型为语音输入法），
-     * 延迟一次追加，让「说完话切回本输入法」也能自动追加。
-     */
-    private fun scheduleVoiceReturnAppend(info: EditorInfo) {
+    fun onVoiceResult(token: Long, text: String?) {
+        if (!session.acceptVoice(token)) return
+        val snapshot = voiceSnapshot
+        val current = connection
+        invalidate()
         val cfg = config ?: return
-        if (!cfg.voice.enabled) return
-        val previous = lastHiddenText ?: return
-        val previousPackage = lastHiddenPackage
-        lastHiddenText = null
-        lastHiddenPackage = ""
-        if (previousPackage != info.packageName.orEmpty()) return
-        val ic = service.currentInputConnection ?: return
-        val current = safeBeforeCursor(ic, cfg.maxScanChars) ?: return
-        if (!VoiceReturn.shouldAppend(previous, current, cfg.terminalChars)) return
-        val fieldId = currentFieldId
-        val runnable =
-            Runnable {
-                if (currentFieldId != fieldId) return@Runnable
-                if (!service.isInputViewShown) return@Runnable
-                confirm(MnekoTrigger.VOICE_INPUT)
-            }
-        voiceReturnRunnable = runnable
-        handler.postDelayed(runnable, cfg.voice.returnAppendDelayMs)
-    }
-
-    private fun rememberHiddenTail(ic: InputConnection) {
-        val cfg = config ?: return
-        val text = safeBeforeCursor(ic, cfg.maxScanChars) ?: return
-        lastHiddenText = text
-        lastHiddenPackage = service.currentInputEditorInfo?.packageName.orEmpty()
-    }
-
-    private fun safeBeforeCursor(
-        ic: InputConnection,
-        length: Int,
-    ): String? =
-        try {
-            ic.getTextBeforeCursor(length, 0)?.toString()
-        } catch (_: Throwable) {
-            null
-        }
-
-    private fun probeBeforeCursor(ic: InputConnection): String? = safeBeforeCursor(ic, PROBE_LENGTH)
-
-    private fun scheduleFallback(cfg: MnekoConfig) {
-        cancelFallback()
-        cancelIdle()
-        val fieldId = currentFieldId
-        val runnable =
-            Runnable {
-                if (currentFieldId != fieldId) return@Runnable
-                // 不检查 isInputViewShown 和 probeBeforeCursor：
-                // 键盘可能已收起（如用户点发送按钮），输入框可能已被清空，
-                // 让 committer 内部根据 getTextBeforeCursor 是否为空来决定是否用 fallbackBuffer 兜底。
-                confirm(MnekoTrigger.TERMINAL_FALLBACK)
-            }
-        fallbackRunnable = runnable
-        handler.postDelayed(runnable, cfg.terminalFallbackMs)
-    }
-
-    /**
-     * 停止输入一段时间后结算一次，让「不打标点」也能触发追加。
-     * 拼音组字期间持续等待，避免把后缀插进未上屏的编码里。
-     */
-    private fun scheduleIdleFallback(cfg: MnekoConfig) {
-        cancelIdle()
-        val fieldId = currentFieldId
-        val delay = cfg.idleFallbackMs
-        val runnable =
-            object : Runnable {
-                override fun run() {
-                    if (currentFieldId != fieldId) return
-                    if (safeComposing()) {
-                        handler.postDelayed(this, delay)
-                        return
-                    }
-                    // 不检查 isInputViewShown 和 probeBeforeCursor，同 scheduleFallback
-                    confirm(MnekoTrigger.IDLE_FALLBACK)
-                }
-            }
-        idleRunnable = runnable
-        handler.postDelayed(runnable, delay)
-    }
-
-    private fun cancelFallback() {
-        fallbackRunnable?.let { handler.removeCallbacks(it) }
-        fallbackRunnable = null
-    }
-
-    private fun cancelIdle() {
-        idleRunnable?.let { handler.removeCallbacks(it) }
-        idleRunnable = null
-    }
-
-    private fun cancelVoiceReturn() {
-        voiceReturnRunnable?.let { handler.removeCallbacks(it) }
-        voiceReturnRunnable = null
+        if (!cfg.voice.enabled || text.isNullOrBlank() || !service.isInputViewShown || safeComposing()) return
+        if (snapshot == null || current !== service.currentInputConnection) return
+        if (editor()?.read(cfg.maxScanChars) != snapshot) return
+        val value = VoiceText.compact(text.trim()).take(cfg.voice.resultMaxChars)
+        if (value.isNotBlank()) runCatching { textCommitter(value) }
     }
 
     private fun buildContext(info: EditorInfo): MnekoContext {
@@ -420,23 +282,15 @@ class MnekoRuntime(
         try {
             asciiModeProvider()
         } catch (_: Throwable) {
-            false
+            true
         }
 
     private fun safeComposing(): Boolean =
         try {
             isComposingProvider()
         } catch (_: Throwable) {
-            false
+            true
         }
-
-    private fun endsWithTerminal(
-        text: String,
-        cfg: MnekoConfig,
-    ): Boolean {
-        val last = text.lastOrNull() ?: return false
-        return cfg.terminalChars.indexOf(last) >= 0
-    }
 
     private fun debugLog(
         message: String,
@@ -447,6 +301,5 @@ class MnekoRuntime(
 
     private companion object {
         const val RELOAD_DEBOUNCE_MS = 300L
-        const val PROBE_LENGTH = 1
     }
 }

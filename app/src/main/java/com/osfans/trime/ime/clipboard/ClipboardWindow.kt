@@ -60,7 +60,7 @@ class ClipboardWindow(di: DI, private val initialTab: Int = 0) : BoardWindow.Bar
         object : ClipboardAdapter(scope) {
             override fun onPaste(bean: DatabaseBean) {
                 val text = bean.text ?: return
-                service.commitText(text)
+                service.pasteText(text)
                 if (clipboardReturnAfterPaste) {
                     windowManager.attachWindow(KeyboardWindow)
                 }
@@ -106,7 +106,7 @@ class ClipboardWindow(di: DI, private val initialTab: Int = 0) : BoardWindow.Bar
         object : ClipboardAdapter(scope) {
             override fun onPaste(bean: DatabaseBean) {
                 val text = bean.text ?: return
-                service.commitText(text)
+                service.pasteText(text)
                 if (clipboardReturnAfterPaste) {
                     windowManager.attachWindow(KeyboardWindow)
                 }

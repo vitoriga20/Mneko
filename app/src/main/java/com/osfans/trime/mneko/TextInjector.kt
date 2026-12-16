@@ -4,38 +4,33 @@
  */
 package com.osfans.trime.mneko
 
-/** 把 InputConnection 收敛成可单测的最小接口。 */
+/** A bounded editor snapshot. Offsets and lengths use Android UTF-16 units. */
+data class EditorSnapshot(val cursor: Int, val before: String, val after: String) {
+    override fun toString() = "EditorSnapshot(cursor=$cursor)"
+}
+
 interface CommitSink {
-    fun getTextBeforeCursor(length: Int): String?
-
-    /** 光标后文本；无法获取时返回 null（视为光标在末尾）。 */
-    fun getTextAfterCursor(length: Int): String? = null
-
+    /** Null for unavailable offsets, a range selection or an inconsistent editor. */
+    fun read(limit: Int): EditorSnapshot?
+    fun moveTo(position: Int): Boolean
     fun deleteSurroundingText(beforeLength: Int): Boolean
-
+    /** Empty only the verified suffix range ending at [expected]'s caret. */
+    fun clearRange(start: Int, expected: EditorSnapshot, limit: Int): Boolean
     fun commitText(text: String): Boolean
 }
 
-enum class InjectResult {
-    APPLIED,
-    ABORTED,
-}
+enum class InjectResult { APPLIED, ABORTED, UNCERTAIN }
 
 data class InjectOutcome(
     val result: InjectResult,
-    /** 本次实际插入、且需从句子中剥离的后缀（不含句末标点）；未应用时为 null。 */
-    val insertedSuffix: String?,
-    /** 光标实际前进的 UTF-16 长度，用于粘贴检测。 */
-    val cursorAdvance: Int,
+    val insertedSuffix: String? = null,
+    val cursorAdvance: Int = 0,
 )
 
-/**
- * 注入、复核、回滚与降级。全部异常路径只返回 [InjectResult.ABORTED]，不抛出。
- */
+/** Never delete punctuation. A failed or ambiguous write is never retried. */
 class TextInjector {
-    /** 本进程内检测到 deleteSurroundingText 无效后不再重试 before_terminal。 */
-    var downgraded: Boolean = false
-        private set
+    private val abort = InjectOutcome(InjectResult.ABORTED)
+    private val uncertain = InjectOutcome(InjectResult.UNCERTAIN)
 
     fun inject(
         sink: CommitSink,
@@ -43,96 +38,67 @@ class TextInjector {
         meowCore: String,
         separator: String,
         mode: InsertMode,
+        limit: Int,
+        expected: EditorSnapshot? = null,
     ): InjectOutcome {
-        if (meowCore.isEmpty()) return abort()
+        if (meowCore.isEmpty()) return abort
         return try {
-            if (mode == InsertMode.BEFORE_TERMINAL && terminal.isNotEmpty() && !downgraded) {
-                injectBeforeTerminal(sink, terminal, meowCore)
+            val original = sink.read(limit) ?: return abort
+            if (expected != null && original != expected) return abort
+            if (!original.before.endsWith(terminal)) return abort
+            val mark = if (mode == InsertMode.BEFORE_TERMINAL) terminal else ""
+            val suffix = if (mode == InsertMode.AFTER_TERMINAL) separator + meowCore else meowCore
+            val start = original.cursor - mark.length
+            val left = original.before.dropLast(mark.length)
+            val right = (mark + original.after).take(limit)
+            val insertionPoint = if (mark.isNotEmpty()) {
+                val moved = sink.moveTo(start)
+                val actual = sink.read(limit) ?: return uncertain
+                if (actual == original) return abort
+                if (actual.cursor != start || !actual.before.endsWith(left) || actual.after != right) return uncertain
+                if (!moved) return restore(sink, original, mark, limit)
+                actual
             } else {
-                // 光标后无标点（句中）时不补分隔符，避免凭空多出空格。
-                val lead = if (mode == InsertMode.AFTER_TERMINAL) separator else ""
-                injectAfterTerminal(sink, meowCore, lead)
+                original
             }
+
+            // An editor may accept a prefix even when the return value is false.
+            val accepted = sink.commitText(suffix)
+            val actual = sink.read(limit) ?: return uncertain
+            val count = actual.cursor - start
+            if (count !in 0..suffix.length || actual.after != right) return uncertain
+            val inserted = suffix.take(count)
+            if (count > limit || actual.before != (insertionPoint.before + inserted).takeLast(limit)) return uncertain
+            if (!accepted || count != suffix.length) {
+                if (count > 0) {
+                    // A successful return can mean the request was only queued. Trust readback.
+                    sink.deleteSurroundingText(count)
+                    val afterDelete = sink.read(limit) ?: return uncertain
+                    if (afterDelete == actual) {
+                        // Exactly one fallback, only if the entire observed fragment is unchanged.
+                        if (!sink.clearRange(start, actual, limit)) return uncertain
+                        if (sink.read(limit) != insertionPoint) return uncertain
+                    } else if (afterDelete != insertionPoint) {
+                        // Partial deletion or an external edit: never guess another range.
+                        return uncertain
+                    }
+                }
+                return restore(sink, original, mark, limit)
+            }
+            if (mark.isNotEmpty()) {
+                val end = original.cursor + suffix.length
+                if (!sink.moveTo(end)) return uncertain
+                val final = sink.read(limit) ?: return uncertain
+                if (final != EditorSnapshot(end, (left + suffix + mark).takeLast(limit), original.after)) return uncertain
+            }
+            InjectOutcome(InjectResult.APPLIED, suffix, suffix.length)
         } catch (_: Throwable) {
-            abort()
+            uncertain
         }
     }
 
-    private fun injectBeforeTerminal(
-        sink: CommitSink,
-        terminal: String,
-        meowCore: String,
-    ): InjectOutcome {
-        val expected = meowCore + terminal
-        val readSize = expected.length * 2 + VERIFY_EXTRA
-        val beforeDeleteLength = readLength(sink, readSize)
-        sink.deleteSurroundingText(terminal.length)
-        val afterDeleteLength = readLength(sink, readSize)
-        val deleted = if (beforeDeleteLength != null && afterDeleteLength != null) {
-            (beforeDeleteLength - afterDeleteLength).coerceAtLeast(0)
-        } else {
-            terminal.length
-        }
-
-        if (!sink.commitText(expected)) return abort()
-        val tail = sink.getTextBeforeCursor(readSize)
-            ?: return InjectOutcome(InjectResult.APPLIED, meowCore, expected.length)
-        val insertedLength =
-            if (afterDeleteLength != null) {
-                (tail.length - afterDeleteLength).coerceIn(0, expected.length)
-            } else {
-                expected.length
-            }
-        if (!tail.endsWith(expected)) {
-            // 被 maxLength 截断或宿主忽略提交：回滚插入，并恢复被删掉的标点。
-            if (insertedLength > 0) sink.deleteSurroundingText(insertedLength)
-            if (deleted > 0) sink.commitText(terminal)
-            return abort()
-        }
-        val prefix = tail.dropLast(expected.length)
-        if (deleted == 0 && prefix.endsWith(terminal)) {
-            // 删除无效：删掉本次插入，降级为 after_terminal 只补一次。
-            sink.deleteSurroundingText(insertedLength.coerceAtLeast(meowCore.length))
-            if (!sink.commitText(meowCore)) return abort()
-            val check = sink.getTextBeforeCursor(meowCore.length + VERIFY_EXTRA)
-            downgraded = true
-            return if (check == null || check.endsWith(meowCore)) {
-                InjectOutcome(InjectResult.APPLIED, meowCore, meowCore.length)
-            } else {
-                abort()
-            }
-        }
-        return InjectOutcome(InjectResult.APPLIED, meowCore, expected.length)
-    }
-
-    private fun injectAfterTerminal(
-        sink: CommitSink,
-        meowCore: String,
-        lead: String,
-    ): InjectOutcome {
-        val expected = lead + meowCore
-        val readSize = expected.length * 2 + VERIFY_EXTRA
-        val beforeLength = readLength(sink, readSize)
-        if (!sink.commitText(expected)) return abort()
-        val tail = sink.getTextBeforeCursor(readSize)
-            ?: return InjectOutcome(InjectResult.APPLIED, expected, expected.length)
-        val insertedLength =
-            if (beforeLength != null) (tail.length - beforeLength).coerceIn(0, expected.length) else expected.length
-        if (!tail.endsWith(expected)) {
-            if (insertedLength > 0) sink.deleteSurroundingText(insertedLength)
-            return abort()
-        }
-        return InjectOutcome(InjectResult.APPLIED, expected, expected.length)
-    }
-
-    private fun readLength(
-        sink: CommitSink,
-        size: Int,
-    ): Int? = sink.getTextBeforeCursor(size)?.length
-
-    private fun abort(): InjectOutcome = InjectOutcome(InjectResult.ABORTED, null, 0)
-
-    private companion object {
-        const val VERIFY_EXTRA = 4
+    private fun restore(sink: CommitSink, original: EditorSnapshot, mark: String, limit: Int): InjectOutcome {
+        if (mark.isNotEmpty() && !sink.moveTo(original.cursor)) return uncertain
+        return if (sink.read(limit) == original) abort else uncertain
     }
 }

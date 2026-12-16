@@ -68,12 +68,12 @@ class SentenceTrackerTest :
             Then("已含喵判定兼容全半角") {
                 tracker().endsWithMeow("今天好累喵") shouldBe true
             }
-            Then("reset 后仍保留后缀用于跨字段幂等") {
+            Then("切换输入框时清除上一个字段的后缀") {
                 val t = tracker()
                 t.reset()
                 t.markApplied("喵 (－_－) zzZ")
                 t.reset()
-                t.normalize("今天好累喵 (－_－) zzZ") shouldBe "今天好累"
+                t.normalize("今天好累喵 (－_－) zzZ") shouldBe "今天好累喵 (－_－) zzZ"
             }
         }
     })

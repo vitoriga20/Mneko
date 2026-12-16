@@ -52,8 +52,10 @@ import com.osfans.trime.data.theme.ThemeManager
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.composition.CandidatesView
 import com.osfans.trime.ime.keyboard.InputFeedbackManager
+import com.osfans.trime.mneko.InputSource
 import com.osfans.trime.mneko.MnekoRuntime
 import com.osfans.trime.mneko.MnekoVoiceEngine
+import com.osfans.trime.mneko.gate.protectedInputReason
 import com.osfans.trime.receiver.RimeIntentReceiver
 import com.osfans.trime.util.any
 import com.osfans.trime.util.findSectionFrom
@@ -101,7 +103,10 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     /** 设置页保存后重载喵语运行时；只响应喵语自己的键。 */
     private val mnekoSettingsListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (prefs.mneko.isOwnKey(key)) mneko.reload()
+            if (prefs.mneko.isOwnKey(key)) {
+                voiceEngine.cancel()
+                mneko.reload()
+            }
         }
 
     private var lastCommittedText: String = ""
@@ -201,7 +206,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                 service = this,
                 asciiModeProvider = { rime.run { statusCached.isAsciiMode } },
                 assetsProvider = { assets },
-                textCommitter = { commitText(it) },
+                textCommitter = { commitText(it, InputSource.VOICE) },
                 isComposingProvider = { rime.run { statusCached.isComposing } },
                 overridesProvider = { prefs.mneko.overrides() },
                 // 只记录输入法被谁唤起，不枚举已安装应用，因此不需要包可见性权限
@@ -244,7 +249,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         when (it) {
             is RimeMessage.CommitTextMessage -> {
                 if (!it.data.text.isNullOrEmpty()) {
-                    commitText(it.data.text)
+                    commitText(it.data.text, InputSource.CANDIDATE)
                 }
             }
 
@@ -289,9 +294,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                                     if (it.value.value > 0) {
                                         runCatching {
                                             commitText(Character.toString(it.value.value))
-                                        }.getOrElse { t -> Timber.w(t, "Unhandled Virtual KeyEvent: $it") }
+                                        }.getOrElse { t -> Timber.w(t, "Unhandled Virtual KeyEvent") }
                                     } else {
-                                        Timber.w("Unhandled Virtual KeyEvent: $it")
+                                        Timber.w("Unhandled Virtual KeyEvent")
                                     }
                                 }
                             }
@@ -310,9 +315,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                             if (!it.modifiers.release && it.value.value > 0) {
                                 runCatching {
                                     commitText(Character.toString(it.value.value))
-                                }.getOrElse { t -> Timber.w(t, "Unhandled Rime KeyEvent: $it") }
+                                }.getOrElse { t -> Timber.w(t, "Unhandled Rime KeyEvent") }
                             } else {
-                                Timber.w("Unhandled Rime KeyEvent: $it")
+                                Timber.w("Unhandled Rime KeyEvent")
                             }
                         }
                     }
@@ -360,7 +365,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onDestroy() {
-        voiceEngine.cancel()
+        mneko.close()
+        voiceEngine.close()
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(mnekoSettingsListener)
         InputFeedbackManager.destroy()
@@ -404,6 +410,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
      * https://github.com/fcitx5-android/fcitx5-android/blob/fe3a618c8fd18842305d2f8ec2880fcc67ec1679/app/src/main/java/org/fcitx/fcitx5/android/input/FcitxInputMethodService.kt#L523-#L547
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
+        voiceEngine.cancel()
+        mneko.invalidate()
         postRimeJob { clearComposition() }
         val keyboardUiModeMask = ActivityInfo.CONFIG_KEYBOARD or
             ActivityInfo.CONFIG_KEYBOARD_HIDDEN or
@@ -489,6 +497,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             candidatesStart,
             candidatesEnd,
         )
+        mneko.onSelectionChanged(newSelStart, newSelEnd)
         cursorUpdateIndex += 1
         handleCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd, cursorUpdateIndex)
         inputView?.updateSelection(newSelStart, newSelEnd)
@@ -584,6 +593,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     ) {
         composingText = ""
         Timber.d("onStartInput: restarting=$restarting")
+        voiceEngine.cancel()
+        lastCommittedText = ""
         mneko.onEditorStarted(attribute)
         val isNullType = attribute.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_NULL
         postRimeJob {
@@ -615,6 +626,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         restarting: Boolean,
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
+        voiceEngine.cancel()
         mneko.onInputViewStarted(attribute)
         InputFeedbackManager.startInput()
         postRimeJob {
@@ -653,23 +665,39 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         postRimeJob {
             clearComposition()
         }
+        lastCommittedText = ""
         mneko.onEditorFinished()
         InputFeedbackManager.finishInput()
     }
 
-    fun commitText(text: String) {
+    override fun onFinishInput() {
+        voiceEngine.cancel()
+        mneko.onEditorFinished()
+        lastCommittedText = ""
+        super.onFinishInput()
+    }
+
+    private fun canUseActiveText(): Boolean {
+        val type = currentInputEditorInfo?.inputType ?: return false
+        return type != InputType.TYPE_NULL && protectedInputReason(type) == null
+    }
+
+    fun pasteText(text: String) = commitText(text, InputSource.PASTE)
+
+    fun commitText(text: String, source: InputSource = InputSource.TYPED) {
         val ic = currentInputConnection ?: return
 
         // when composing text equals commit content, finish composing text as-is
-        if (composingText.isNotEmpty() && composingText == text) {
+        val accepted = if (composingText.isNotEmpty() && composingText == text) {
             ic.finishComposingText()
         } else {
             ic.commitText(text, 1)
         }
-        lastCommittedText = text
+        val useText = accepted && canUseActiveText()
+        lastCommittedText = if (useText) text else ""
         composingText = ""
-        InputFeedbackManager.textCommitSpeak(text)
-        mneko.onTextCommitted(text)
+        if (useText) InputFeedbackManager.textCommitSpeak(text)
+        if (accepted) mneko.onTextCommitted(text, source) else mneko.invalidate()
     }
 
     /**
@@ -800,7 +828,6 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             }
             return true
         }
-        Timber.d("Skipped KeyEvent: $event")
         return false
     }
 
@@ -878,6 +905,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         mask: Int,
     ): Boolean {
         val ic = currentInputConnection ?: return false
+        if (code == KeyEvent.KEYCODE_DEL || code == KeyEvent.KEYCODE_FORWARD_DEL || code == KeyEvent.KEYCODE_PASTE) {
+            mneko.invalidate()
+        }
         // 没按下 Ctrl 键
         if (mask != KeyEvent.META_CTRL_ON) {
             return false
@@ -938,6 +968,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             }
 
             KeyEvent.KEYCODE_V -> {
+                mneko.invalidate()
                 // 粘贴
                 if (prefs.keyboard.hookCtrlCV.getValue()) {
                     val etr = ExtractedTextRequest()
@@ -997,6 +1028,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     internal fun updateComposingText(text: String) {
+        if (text.isNotEmpty()) mneko.invalidate()
         val ic = currentInputConnection ?: return
         ic.beginBatchEdit()
         if (composingText.isNotEmpty() || text.isNotEmpty()) {
@@ -1013,6 +1045,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     fun getActiveText(type: Int): String {
+        if (!canUseActiveText()) return ""
         val rimeComposition = rime.run { compositionCached }
         val selected = currentInputConnection?.getSelectedText(0)?.toString()
         val commitPreview = rimeComposition.commitTextPreview

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "enabled": true,
-  "debug_log": true,
+  "debug_log": false,
   "meow_token": "喵",
   "separator": " ",
   "insert_mode": "before_terminal",

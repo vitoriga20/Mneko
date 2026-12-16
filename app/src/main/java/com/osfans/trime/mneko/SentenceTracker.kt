@@ -6,12 +6,7 @@ package com.osfans.trime.mneko
 
 import java.text.Normalizer
 
-/**
- * 维护当前句缓冲、句末标点串、自插入后缀与幂等键。
- *
- * 首选实现 A（getTextBeforeCursor 现算）；A 不可用时由 [MnekoCommitter] 使用
- * [appendCommit] 维护的缓冲 B。
- */
+/** Split only live editor text. Old commits must never repopulate cleared fields. */
 class SentenceTracker(
     private val terminalChars: String,
     private val terminalMaxChars: Int,
@@ -28,23 +23,8 @@ class SentenceTracker(
     var injectedSuffix: String = ""
         private set
 
-    /** B 缓冲：仅当宿主不支持 getTextBeforeCursor 时使用。 */
-    private val fallbackBuffer = StringBuilder()
-
-    var usesFallback: Boolean = false
-
-    /** 用最近一次提交文本增量维护 B 缓冲。 */
-    fun appendCommit(text: String) {
-        fallbackBuffer.append(text)
-    }
-
-    fun fallbackText(): String = fallbackBuffer.toString()
-
     fun reset() {
-        fallbackBuffer.setLength(0)
-        usesFallback = false
-        // injectedSuffix 跨字段保留：键盘重新出现时仍需识别“上一轮已插入的后缀”，
-        // 避免同一句话在失焦/重新聚焦后重复追加。
+        injectedSuffix = ""
     }
 
     fun markApplied(suffix: String) {
@@ -58,7 +38,7 @@ class SentenceTracker(
 
     /**
      * 从光标前文本提取当前句与句末标点串。
-     * @return null 表示文本不可用（调用方切换到 B 缓冲）。
+     * @return null 表示文本不可用。
      */
     fun extract(textBeforeCursor: String?): Extracted? {
         if (textBeforeCursor == null) return null

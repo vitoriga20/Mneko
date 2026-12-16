@@ -253,7 +253,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 clipboardManager.primaryClip
                     ?.getItemAt(0)
                     ?.coerceToText(service)
-                    ?.let { service.commitText(it.toString()) }
+                    ?.let { service.pasteText(it.toString()) }
             }
 
             private fun handleRunCommand(arg: String) {
@@ -413,7 +413,6 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
             override fun onText(input: String) {
                 if (input.isEmpty()) return
-                Timber.d("onText: $input")
                 val status = rime.run { statusCached }
                 if (!input[0].isAsciiPrintable() && status.isComposing) {
                     service.postRimeJob { commitComposition() }

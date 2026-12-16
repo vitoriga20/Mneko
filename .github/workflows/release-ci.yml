@@ -58,8 +58,21 @@ jobs:
           keyPassword=${{ secrets.KEY_PASSWORD }}
           EOF
 
+      - name: Prepare offline voice asset
+        env:
+          MODEL_URL: ${{ vars.MNEKO_VOICE_MODEL_URL }}
+        run: |
+          model=app/src/main/assets/mneko/vosk-model-cn.zip
+          if [ ! -s "$model" ] && [ -n "$MODEL_URL" ]; then
+            curl --proto '=https' --proto-redir '=https' --fail --location "$MODEL_URL" -o "$model"
+          fi
+          echo "237d9e7441b1d65dea2eb8c4e9f4f0f531beaa97536e996034107c8a395192bc  $model" | sha256sum --check
+
       - name: Build Trime
         run: make release
+
+      - name: Verify APK contents before publishing
+        run: python3 tools/check_apk.py app/build/outputs/apk/release
 
       - name: Add JNI cache
         if: ${{ !steps.jni-cache.outputs.cache-hit }}

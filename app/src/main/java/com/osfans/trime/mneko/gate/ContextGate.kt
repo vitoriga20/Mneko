@@ -15,12 +15,23 @@ import com.osfans.trime.mneko.SentenceTracker
 class ContextGate(
     private val rules: List<GateRule>,
 ) {
+    /** Editor metadata is sufficient to block sensitive fields before any text access. */
+    fun beforeRead(context: MnekoContext, config: MnekoConfig): GateResult {
+        if (!config.enabled) return GateResult.deny(GateReason.DISABLED)
+        for (rule in editorRules) {
+            rule.evaluate(context, "", config)?.let { return GateResult.deny(it) }
+        }
+        return GateResult.allow()
+    }
+
     fun shouldApply(
         context: MnekoContext,
         sentence: String,
         config: MnekoConfig,
     ): GateResult {
         if (!config.enabled) return GateResult.deny(GateReason.DISABLED)
+        val editor = beforeRead(context, config)
+        if (!editor.allowed) return editor
         if (sentence.isBlank()) return GateResult.deny(GateReason.EMPTY_SENTENCE)
         for (rule in rules) {
             val reason = rule.evaluate(context, sentence, config)
@@ -30,15 +41,11 @@ class ContextGate(
     }
 
     companion object {
+        private val editorRules = listOf(SecurityVariantRule(), BlockedPackageRule(), AsciiModeRule(), SearchActionRule())
+
         fun createDefault(tracker: SentenceTracker): ContextGate =
             ContextGate(
                 listOf(
-                    // 硬 DENY
-                    SecurityVariantRule(),
-                    BlockedPackageRule(),
-                    AsciiModeRule(),
-                    // 软 DENY
-                    SearchActionRule(),
                     TooLongRule(),
                     AlreadyMeowRule(tracker),
                     CommandMentionRule(),

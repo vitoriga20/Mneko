@@ -190,7 +190,6 @@ class Rime :
     }
 
     override suspend fun simulateKeySequence(sequence: String): Boolean = withRimeContext {
-        Timber.d("simulateKeySequence: $sequence")
         if (simulateRimeKeySequence(sequence)) {
             val commit = getRimeCommit()
             val input = getRimeRawInput()
@@ -595,7 +594,6 @@ class Rime :
             params: Array<Any>,
         ) {
             val message = RimeMessage.nativeCreate(type, params)
-            Timber.d("Handling $message")
             rimeMessageHandlers.forEach { it.invoke(message) }
             messageFlow_.tryEmit(message)
         }

@@ -49,6 +49,7 @@ class MnekoVoiceEngine(
     private var cancelled = false
 
     private var overlay: TextView? = null
+    private var closed = false
 
     fun stop() {
         if (running.get()) requestStop()
@@ -60,33 +61,37 @@ class MnekoVoiceEngine(
     }
 
     fun start() {
+        if (closed) return
         val voice = runtime.voiceConfig() ?: return
         if (ContextCompat.checkSelfPermission(service, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            MnekoVoicePermission.request(service) { granted ->
-                if (granted) main.post { start() }
-            }
+            // A permission dialog can outlive the original editor. Require a new gesture.
+            MnekoVoicePermission.request(service) {}
             return
         }
-        if (!running.compareAndSet(false, true)) return
+        if (running.get()) return
+        val token = runtime.beginVoiceInput() ?: return
+        running.set(true)
         stopRequested = false
         cancelled = false
-        runtime.beginVoiceInput()
         showOverlay(R.string.mneko_voice_preparing)
-        Timber.i("Mneko voice start")
         worker.execute {
-            val model = MnekoVoiceModel.load(service)
-            if (model == null) {
-                finish(null, R.string.mneko_voice_unavailable)
-                return@execute
+            val result = runCatching {
+                val model = MnekoVoiceModel.load(service) ?: error("model unavailable")
+                if (stopRequested) return@runCatching null
+                main.post { if (running.get() && !stopRequested) showOverlay(R.string.mneko_voice_listening) }
+                record(model, voice)
             }
-            if (stopRequested) {
-                finish(null)
-                return@execute
+            main.post {
+                running.set(false)
+                hideOverlay()
+                if (!cancelled && result.isFailure) {
+                    showOverlay(R.string.mneko_voice_unavailable)
+                    main.postDelayed({ if (!running.get()) hideOverlay() }, ERROR_DISPLAY_MS)
+                }
+                runtime.onVoiceResult(token, if (cancelled) null else result.getOrNull())
             }
-            main.post { if (running.get()) showOverlay(R.string.mneko_voice_listening) }
-            finish(record(model, voice))
         }
     }
 
@@ -97,25 +102,15 @@ class MnekoVoiceEngine(
 
     /** 收起键盘、切换输入框或服务销毁时调用：丢弃本次录音。 */
     fun cancel() {
-        if (!running.get()) return
         cancelled = true
         stopRequested = true
+        hideOverlay()
     }
 
-    private fun finish(
-        text: String?,
-        errorRes: Int? = null,
-    ) {
-        running.set(false)
-        val value = if (cancelled) null else text
-        main.post {
-            hideOverlay()
-            if (errorRes != null) {
-                showOverlay(errorRes)
-                main.postDelayed({ hideOverlay() }, ERROR_DISPLAY_MS)
-            }
-            runtime.onVoiceResult(value)
-        }
+    fun close() {
+        closed = true
+        cancel()
+        worker.shutdown()
     }
 
     private fun record(
@@ -154,25 +149,30 @@ class MnekoVoiceEngine(
                 recorder.release()
                 return null
             }
+        var failed = false
         try {
             recorder.startRecording()
             val buffer = ShortArray(BUFFER_SAMPLES)
             val startedAt = SystemClock.elapsedRealtime()
             while (!stopRequested) {
                 val read = recorder.read(buffer, 0, buffer.size)
-                if (read <= 0) break
+                if (read <= 0) {
+                    failed = true
+                    break
+                }
                 recognizer.acceptWaveForm(buffer, read)
                 if (SystemClock.elapsedRealtime() - startedAt >= voice.recordMaxMs) break
             }
         } catch (t: Throwable) {
-            Timber.w(t, "Mneko voice record failed")
+            failed = true
+            Timber.w("Mneko voice record failed")
         } finally {
             runCatching { recorder.stop() }
             recorder.release()
         }
         val json =
             try {
-                recognizer.finalResult
+                if (failed || cancelled) null else recognizer.finalResult
             } catch (t: Throwable) {
                 Timber.w(t, "Mneko voice result failed")
                 null
@@ -185,6 +185,7 @@ class MnekoVoiceEngine(
 
     private fun showOverlay(textRes: Int) {
         main.post {
+            if (closed || cancelled) return@post
             val decor = service.window?.window?.decorView as? FrameLayout ?: return@post
             val density = service.resources.displayMetrics.density
             val view =

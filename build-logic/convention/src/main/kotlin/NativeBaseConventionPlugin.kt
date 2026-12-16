@@ -41,9 +41,17 @@ open class NativeBaseConventionPlugin : Plugin<Project> {
                 isEnable = true
                 isUniversalApk = false
                 reset()
-                (target.buildAbiOverride?.split(",") ?: Versions.supportedAbis).forEach {
-                    include(it)
+                val prebuilt = target.file("prebuilt")
+                val supported = Versions.supportedAbis.filter { abi ->
+                    !prebuilt.exists() ||
+                        prebuilt.resolve("lib/$abi/librime_jni.so").isFile ||
+                        prebuilt.resolve("$abi/librime_jni.so").isFile
                 }
+                val requested = target.buildAbiOverride?.split(",") ?: supported
+                require(requested.isNotEmpty() && requested.all { it in supported }) {
+                    "Missing Rime JNI for requested ABIs $requested. Available: $supported"
+                }
+                requested.forEach { include(it) }
             }
         }
         registerCleanCxxTask(target)

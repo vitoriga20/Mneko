@@ -264,6 +264,8 @@ class MnekoCommitterTest :
                 committer.confirm(MnekoTrigger.ENTER, sink).applied shouldBe true
                 val afterFirst = sink.snapshot()
                 committer.onEditorStarted()
+                // A new editor must supply its own context. It has not received a new commit.
+                committer.onContextUpdated(TestFixtures.context())
                 val second = committer.confirm(MnekoTrigger.KEYBOARD_HIDE, sink)
                 second.applied shouldBe false
                 second.reason shouldBe GateReason.DUPLICATE

@@ -15,7 +15,6 @@ import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.ContextGate
 import com.osfans.trime.mneko.gate.GateReason
 import java.lang.System.nanoTime
-import kotlin.math.min
 
 enum class MnekoTrigger {
     ENTER,
@@ -25,7 +24,7 @@ enum class MnekoTrigger {
     TERMINAL_FALLBACK,
     /** 停止输入一段时间后自动结算（不依赖句末标点）。 */
     IDLE_FALLBACK,
-    /** 语音输入（系统识别结果或外部语音输入法回填后触发）。 */
+    /** 语音输入（仅本轮有效的离线识别结果）。 */
     VOICE_INPUT,
 }
 
@@ -58,90 +57,66 @@ class MnekoCommitter(
     private var context: MnekoContext? = null
     private var expectedCursorLength: Int = UNKNOWN_LENGTH
 
-    /** package + 归一化句子 → 最近一次应用时刻（毫秒），用于跨字段幂等。 */
-    private val recentApplied = LinkedHashMap<Long, Long>()
-
-    /** 最近一次成功追加后的光标前文本快照，用于“文本一个字都没变就不再追加”的精确幂等。 */
-    private var appliedTail: String? = null
-    private var appliedPackage: String? = null
+    private var pending = false
+    var suspended = false
+        private set
 
     fun onEditorStarted() {
-        tracker.reset()
-        expectedCursorLength = UNKNOWN_LENGTH
+        onEditorFinished()
+        suspended = false
     }
 
     fun onContextUpdated(context: MnekoContext) {
         this.context = context
     }
 
+    fun canRead(context: MnekoContext) = !suspended && gate.beforeRead(context, config).allowed
+
     fun onTextCommitted(text: String) {
-        tracker.appendCommit(text)
+        pending = text.isNotBlank()
         if (expectedCursorLength >= 0) expectedCursorLength += text.length
     }
 
     fun onEditorFinished() {
+        tracker.reset()
+        pending = false
+        context = null
         expectedCursorLength = UNKNOWN_LENGTH
     }
 
     fun confirm(
         trigger: MnekoTrigger,
         sink: CommitSink,
+        expected: EditorSnapshot? = null,
     ): MnekoOutcome {
-        if (!config.enabled) return MnekoOutcome(false, GateReason.DISABLED)
+        val armed = pending
+        pending = false
         val ctx = context ?: return MnekoOutcome(false, GateReason.DISABLED)
-
-        val expected = expectedCursorLength
-        val readSize =
-            if (expected >= 0) {
-                expected + config.pasteBurstChars + config.terminalMaxChars + READ_EXTRA
-            } else {
-                config.maxScanChars + READ_EXTRA
-            }
-        val before = sink.getTextBeforeCursor(min(readSize, MAX_READ))
-        val source =
-            when {
-                !before.isNullOrBlank() -> before
-                else -> {
-                    tracker.usesFallback = true
-                    tracker.fallbackText()
-                }
-            }
-
-        if (before != null) {
-            // 只把“光标前文本突然变长”判为粘贴；宿主发送后清空、换焦点导致变短时
-            // 应同步期望长度而不是跳过，否则下一条消息会被这次长度差误伤一次。
-            if (expected >= 0 && before.length - expected > config.pasteBurstChars) {
-                expectedCursorLength = before.length
-                return MnekoOutcome(false, GateReason.PASTE)
-            }
-            expectedCursorLength = before.length
-            val after =
-                try {
-                    sink.getTextAfterCursor(config.maxScanChars)
-                } catch (_: Throwable) {
-                    null
-                }
-            // 光标落在上一次插入的后缀内部（用户把光标点进了颜文字里）时，
-            // 句子会被截断导致后缀剥离失败，这里直接判重。
-            if (!after.isNullOrEmpty() && isCursorInsideAppliedTail(ctx, before, after)) {
-                return MnekoOutcome(false, GateReason.DUPLICATE)
-            }
+        if (suspended || trigger == MnekoTrigger.FINISH_INPUT) return MnekoOutcome(false, GateReason.DISABLED)
+        val editor = gate.beforeRead(ctx, config)
+        if (!editor.allowed) return MnekoOutcome(false, editor.reason)
+        val snapshot = runCatching { sink.read(config.maxScanChars) }.getOrNull()
+            ?: return MnekoOutcome(false, GateReason.EMPTY_SENTENCE)
+        val before = snapshot.before
+        if (before.isBlank() || (expected != null && snapshot != expected)) {
+            expectedCursorLength = UNKNOWN_LENGTH
+            return MnekoOutcome(false, GateReason.EMPTY_SENTENCE)
         }
-
-        val extracted = tracker.extract(source) ?: return MnekoOutcome(false, GateReason.EMPTY_SENTENCE)
+        val previous = expectedCursorLength
+        expectedCursorLength = snapshot.cursor
+        if (previous >= 0 && snapshot.cursor - previous > config.pasteBurstChars && expected == null) {
+            return MnekoOutcome(false, GateReason.PASTE)
+        }
+        val suffixBefore = tracker.injectedSuffix
+        if (suffixBefore.isNotEmpty() && before.trimEnd { it in config.terminalChars }.endsWith(suffixBefore)) {
+            return MnekoOutcome(false, GateReason.DUPLICATE)
+        }
+        val extracted = tracker.extract(before) ?: return MnekoOutcome(false, GateReason.EMPTY_SENTENCE)
         val normalized = tracker.normalize(extracted.sentence)
         if (normalized.isBlank()) return MnekoOutcome(false, GateReason.EMPTY_SENTENCE)
-
+        if (!armed) return MnekoOutcome(false, GateReason.DUPLICATE)
         val gateResult = gate.shouldApply(ctx, normalized, config)
         if (!gateResult.allowed) return MnekoOutcome(false, gateResult.reason)
-
-        if (isUnchangedSinceApplied(ctx, sink)) return MnekoOutcome(false, GateReason.DUPLICATE)
-
-        // 输入框被清空后重新输入同一句属于新的一次发言；此时光标前文本恰好就是这一句
-        // （不含更早的内容），不套用跨字段去重窗口，否则“同句连发”会被吞掉。
-        val retypeInClearedField = before != null && before == extracted.sentence + extracted.terminal
-        val sessionKey = recentKeyOf(ctx.packageName, normalized)
-        if (!retypeInClearedField && isRecentDuplicate(sessionKey)) return MnekoOutcome(false, GateReason.DUPLICATE)
 
         val start = clock()
         val rules = emotionEngine.evaluate(normalized, extracted.terminal)
@@ -159,15 +134,16 @@ class MnekoCommitter(
                 config.meowToken + config.separator + kaomoji
             }
 
-        val outcome = injector.inject(sink, extracted.terminal, meowCore, config.separator, config.insertMode)
+        val outcome = injector.inject(
+            sink, extracted.terminal, meowCore, config.separator, config.insertMode, config.maxScanChars, snapshot,
+        )
+        if (outcome.result == InjectResult.UNCERTAIN) suspended = true
         val suffix = outcome.insertedSuffix
         if (outcome.result == InjectResult.ABORTED || suffix == null) {
             return MnekoOutcome(false, GateReason.INJECT_FAILED)
         }
 
         tracker.markApplied(suffix)
-        recordRecent(sessionKey)
-        snapshotAppliedTail(ctx, sink)
         if (expectedCursorLength >= 0) expectedCursorLength += outcome.cursorAdvance
         return MnekoOutcome(true, GateReason.ALLOWED)
     }
@@ -188,79 +164,7 @@ class MnekoCommitter(
             else -> Mood.NEUTRAL
         }
 
-    /** 光标是否落在上一次插入的后缀内部：before 的尾部 + after 的头部能拼出该后缀。 */
-    private fun isCursorInsideAppliedTail(
-        ctx: MnekoContext,
-        before: String,
-        after: String,
-    ): Boolean {
-        val tail = appliedTail ?: return false
-        if (appliedPackage != ctx.packageName) return false
-        val maxOverlap = minOf(tail.length - 1, before.length)
-        for (overlap in 1..maxOverlap) {
-            if (!before.endsWith(tail.substring(0, overlap))) continue
-            val rest = tail.substring(overlap)
-            if (after.length >= rest.length && after.startsWith(rest)) return true
-        }
-        return false
-    }
-
-    /** 追加后光标前文本与上次完全一致，说明用户没再输入，直接判重。 */
-    private fun isUnchangedSinceApplied(
-        ctx: MnekoContext,
-        sink: CommitSink,
-    ): Boolean {
-        val tail = appliedTail ?: return false
-        if (appliedPackage != ctx.packageName) return false
-        val probe =
-            try {
-                sink.getTextBeforeCursor(tail.length)
-            } catch (_: Throwable) {
-                null
-            } ?: return false
-        return probe == tail
-    }
-
-    private fun snapshotAppliedTail(
-        ctx: MnekoContext,
-        sink: CommitSink,
-    ) {
-        appliedPackage = ctx.packageName
-        val text =
-            try {
-                sink.getTextBeforeCursor(APPLIED_TAIL_CHARS)
-            } catch (_: Throwable) {
-                null
-            }
-        appliedTail = text?.takeLast(APPLIED_TAIL_CHARS)?.ifEmpty { null }
-    }
-
-    private fun recentKeyOf(
-        packageName: String,
-        normalizedSentence: String,
-    ): Long = Hashing.crc32("$packageName\u0000$normalizedSentence")
-
-    private fun isRecentDuplicate(sessionKey: Long): Boolean {
-        val nowMs = clock() / NANOS_PER_MS
-        recentApplied.entries.removeAll { nowMs - it.value > config.recentAppliedTtlMs }
-        return recentApplied.containsKey(sessionKey)
-    }
-
-    private fun recordRecent(sessionKey: Long) {
-        val nowMs = clock() / NANOS_PER_MS
-        recentApplied.remove(sessionKey)
-        recentApplied[sessionKey] = nowMs
-        while (recentApplied.size > config.recentAppliedLimit) {
-            val oldest = recentApplied.keys.firstOrNull() ?: break
-            recentApplied.remove(oldest)
-        }
-    }
-
     private companion object {
         const val UNKNOWN_LENGTH = -1
-        const val READ_EXTRA = 8
-        const val MAX_READ = 8192
-        const val APPLIED_TAIL_CHARS = 48
-        const val NANOS_PER_MS = 1_000_000L
     }
 }

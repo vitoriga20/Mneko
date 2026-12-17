@@ -1,0 +1,12 @@
+# Rime dictionary
+# encoding: utf-8
+---
+name: mneko_shortcuts
+version: "1.0"
+sort: by_weight
+...
+陳千語	cqy	10000
+陳千語	chenqianyu	10000
+emoji	emoji	1000
+AIGC	aigc	1000
+B站	bzhan	1000

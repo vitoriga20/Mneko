@@ -35,9 +35,13 @@ def check(path):
             raise ValueError("emotion model checksum mismatch")
         shared = "assets/shared/"
         for name, marker in (("default.yaml", b"schema_list:"), ("mneko_pinyin.schema.yaml", b"schema_id: mneko_pinyin"),
-                             ("mneko_pinyin.dict.yaml", b"name: mneko_pinyin"), ("opencc/t2s.json", b"conversion_chain")):
+                             ("mneko_pinyin.dict.yaml", b"name: mneko_pinyin"),
+                             ("mneko_hotwords.dict.yaml", b"name: mneko_hotwords"),
+                             ("opencc/t2s.json", b"conversion_chain")):
             if marker not in apk.read(shared + name):
                 raise ValueError(f"missing or unresolved {name}")
+        if b"mneko_hotwords" not in apk.read(shared + "mneko_pinyin.dict.yaml"):
+            raise ValueError("mneko_pinyin.dict.yaml does not import mneko_hotwords")
         if config["voice"]["enabled"]:
             with zipfile.ZipFile(io.BytesIO(apk.read("assets/mneko/vosk-model-cn.zip"))) as voice:
                 for item in ("am/final.mdl", "conf/model.conf", "graph/HCLr.fst"):

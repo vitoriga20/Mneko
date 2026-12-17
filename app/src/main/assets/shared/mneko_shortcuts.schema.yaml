@@ -1,0 +1,15 @@
+# Rime schema
+# Compiled as a dependency of the main scheme, not a separate keyboard.
+schema:
+  schema_id: mneko_shortcuts
+  name: 喵语整词简拼
+  version: "1.0"
+
+engine:
+  processors: [speller, selector, express_editor]
+  segmentors: [abc_segmentor, fallback_segmentor]
+  translators: [table_translator]
+
+translator:
+  dictionary: mneko_shortcuts
+  enable_user_dict: false

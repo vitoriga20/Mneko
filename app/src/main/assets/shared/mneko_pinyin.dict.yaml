@@ -31,6 +31,8 @@ name: mneko_pinyin
 version: "2024.02.10"
 sort: by_weight
 use_preset_vocabulary: true
+import_tables:
+  - mneko_hotwords
 ...
 
 〇	ling

@@ -1,0 +1,911 @@
+# Rime dictionary
+# encoding: utf-8
+#
+# Mneko Hotwords - 喵语热词表
+#
+# 收录网络流行语、ACG 新词、科技与生活类热门词，补足旧版基础词库缺失的现代词汇。
+# 拼音与部分词频参考雾凇拼音（https://github.com/iDvel/rime-ice，GPL-3.0）并人工校订。
+# 权重统一为 1000：高于旧词库无权重条目，低于预置词表 essay.txt 中的高频常用词，
+# 避免“搭子”压过“打字”这类同音冲突。
+---
+name: mneko_hotwords
+version: "2026.12.17"
+sort: by_weight
+...
+阿西吧	a xi ba	1000
+愛豆	ai dou	1000
+愛了	ai le	1000
+愛了愛了	ai le ai le	1000
+愛你孤身走暗巷	ai ni gu shen zou an xiang	1000
+愛如火	ai ru huo	1000
+安利	an li	1000
+安全感	an quan gan	1000
+傲嬌	ao jiao	1000
+熬夜	ao ye	1000
+拔草	ba cao	1000
+吧唧	ba ji	1000
+霸王茶姬	ba wang cha ji	1000
+霸總	ba zong	1000
+霸總短劇	ba zong duan ju	1000
+百川智能	bai chuan zhi neng	1000
+擺爛	bai lan	1000
+白蓮花	bai lian hua	1000
+白嫖	bai piao	1000
+白月光	bai yue guang	1000
+板凳	ban deng	1000
+半固態電池	ban gu tai dian chi	1000
+板繪	ban hui	1000
+班味	ban wei	1000
+版主	ban zhu	1000
+抱抱	bao bao	1000
+保底	bao di	1000
+爆款	bao kuan	1000
+爆了	bao le	1000
+爆料	bao liao	1000
+寶子	bao zi	1000
+蚌埠	beng bu	1000
+繃不住	beng bu zhu	1000
+繃不住了	beng bu zhu le	1000
+蚌埠住了	beng bu zhu le	1000
+崩壞	beng huai	1000
+崩鐵	beng tie	1000
+筆記	bi ji	1000
+避坑	bi keng	1000
+嗶哩嗶哩	bi li bi li	1000
+比心	bi xin	1000
+比心心	bi xin xin	1000
+比亞迪	bi ya di	1000
+邊界感	bian jie gan	1000
+表情包	biao qing bao	1000
+表情符號	biao qing fu hao	1000
+病嬌	bing jiao	1000
+冰雪經濟	bing xue jing ji	1000
+鉢鉢雞	bo bo ji	1000
+玻璃渣	bo li zha	1000
+博主	bo zhu	1000
+補番	bu fan	1000
+彩虹屁	cai hong pi	1000
+踩雷	cai lei	1000
+測評	ce ping	1000
+廁所搭子	ce suo da zi	1000
+蹭蹭	ceng ceng	1000
+層主	ceng zhu	1000
+茶百道	cha bai dao	1000
+產糧	chan liang	1000
+鏟屎官	chan shi guan	1000
+場控	chang kong	1000
+超充	chao chong	1000
+超話	chao hua	1000
+成團	cheng tuan	1000
+喫瓜	chi gua	1000
+喫瓜羣衆	chi gua qun zhong	1000
+喫糧	chi liang	1000
+衝浪	chong lang	1000
+重生	chong sheng	1000
+寵物經濟	chong wu jing ji	1000
+衝呀	chong ya	1000
+衝鴨	chong ya	1000
+抽卡	chou ka	1000
+抽象	chou xiang	1000
+抽象文化	chou xiang wen hua	1000
+出道	chu dao	1000
+出片	chu pian	1000
+出圈	chu quan	1000
+穿越	chuan yue	1000
+純愛戰神	chun ai zhan shen	1000
+蠢萌	chun meng	1000
+純血鴻蒙	chun xue hong meng	1000
+催淚	cui lei	1000
+脆皮大學生	cui pi da xue sheng	1000
+脆皮青年	cui pi qing nian	1000
+村超	cun chao	1000
+打榜	da bang	1000
+大保底	da bao di	1000
+打工人	da gong ren	1000
+打工人打工魂	da gong ren da gong hun	1000
+打卡	da ka	1000
+打臉	da lian	1000
+大模型	da mo xing	1000
+大破防	da po fang	1000
+達人	da ren	1000
+大語言模型	da yu yan mo xing	1000
+搭子	da zi	1000
+搭子文化	da zi wen hua	1000
+代號鳶	dai hao yuan	1000
+帶貨	dai huo	1000
+呆毛	dai mao	1000
+呆萌	dai meng	1000
+代拍	dai pai	1000
+帶薪摸魚	dai xin mo yu	1000
+單抽	dan chou	1000
+單飛	dan fei	1000
+彈幕	dan mu	1000
+淡人	dan ren	1000
+單推	dan tui	1000
+蛋仔	dan zai	1000
+蛋仔派對	dan zai pai dui	1000
+刀死我了	dao si wo le	1000
+刀糖	dao tang	1000
+刀子	dao zi	1000
+低開高走	di kai gao zou	1000
+低空經濟	di kong jing ji	1000
+第五人格	di wu ren ge	1000
+電波系	dian bo xi	1000
+電商	dian shang	1000
+點贊	dian zan	1000
+電子布洛芬	dian zi bu luo fen	1000
+電子寵物	dian zi chong wu	1000
+電子兒子	dian zi er zi	1000
+電子閨蜜	dian zi gui mi	1000
+電子老公	dian zi lao gong	1000
+電子老婆	dian zi lao po	1000
+電子木魚	dian zi mu yu	1000
+電子男友	dian zi nan you	1000
+電子女兒	dian zi nv er	1000
+電子女友	dian zi nv you	1000
+電子親人	dian zi qin ren	1000
+電子榨菜	dian zi zha cai	1000
+釣魚	diao yu	1000
+爹味	die wei	1000
+爹味男	die wei nan	1000
+頂流	ding liu	1000
+東北雨姐	dong bei yu jie	1000
+東方甄選	dong fang zhen xuan	1000
+洞門	dong men	1000
+董宇輝	dong yu hui	1000
+豆瓣	dou ban	1000
+豆瓣評分	dou ban ping fen	1000
+豆包	dou bao	1000
+鬥圖	dou tu	1000
+抖音	dou yin	1000
+斷更	duan geng	1000
+短劇	duan ju	1000
+短視頻	duan shi pin	1000
+對齊	dui qi	1000
+對線	dui xian	1000
+鈍感力	dun gan li	1000
+多巴胺	duo ba an	1000
+多巴胺穿搭	duo ba an chuan da	1000
+多模態	duo mo tai	1000
+爾濱	er bin	1000
+二創	er chuang	1000
+二次元	er ci yuan	1000
+二刷	er shua	1000
+二維碼	er wei ma	1000
+發瘋	fa feng	1000
+發瘋文學	fa feng wen xue	1000
+反差萌	fan cha meng	1000
+翻車	fan che	1000
+翻車現場	fan che xian chang	1000
+反串	fan chuan	1000
+飯搭子	fan da zi	1000
+凡爾賽	fan er sai	1000
+凡爾賽文學	fan er sai wen xue	1000
+反黑	fan hei	1000
+繁花	fan hua	1000
+番荒	fan huang	1000
+番劇	fan ju	1000
+反內耗	fan nei hao	1000
+飯圈	fan quan	1000
+番外	fan wai	1000
+反向旅遊	fan xiang lv you	1000
+反轉	fan zhuan	1000
+非酋	fei qiu	1000
+飛行汽車	fei xing qi che	1000
+粉圈	fen quan	1000
+粉絲	fen si	1000
+粉絲濾鏡	fen si lv jing	1000
+氛圍感	fen wei gan	1000
+分享	fen xiang	1000
+封號	feng hao	1000
+鳳凰男	feng huang nan	1000
+瘋狂小楊哥	feng kuang xiao yang ge	1000
+瘋狂星期四	feng kuang xing qi si	1000
+瘋狂星期四文案	feng kuang xing qi si wen an	1000
+封神	feng shen	1000
+瘋四文學	feng si wen xue	1000
+佛系	fo xi	1000
+復出	fu chu	1000
+扶弟魔	fu di mo	1000
+付費短劇	fu fei duan ju	1000
+腹黑	fu hei	1000
+乾飯	gan fan	1000
+乾飯魂	gan fan hun	1000
+乾飯人	gan fan ren	1000
+乾飯王	gan fan wang	1000
+尷尬癌	gan ga ai	1000
+乾貨	gan huo	1000
+槓精	gang jing	1000
+鋼鐵直男	gang tie zhi nan	1000
+鋼鐵直女	gang tie zhi nv	1000
+高合	gao he	1000
+高級感	gao ji gan	1000
+高開低走	gao kai di zou	1000
+高燃	gao ran	1000
+梗百科	geng bai ke	1000
+拱火	gong huo	1000
+工具人	gong ju ren	1000
+攻略	gong lve	1000
+共享單車	gong xiang dan che	1000
+公衆號	gong zhong hao	1000
+公主請	gong zhu qing	1000
+公主請上車	gong zhu qing shang che	1000
+狗控	gou kong	1000
+古茗	gu ming	1000
+固態電池	gu tai dian chi	1000
+孤勇者	gu yong zhe	1000
+谷子	gu zi	1000
+穀子經濟	gu zi jing ji	1000
+瓜田	gua tian	1000
+瓜主	gua zhu	1000
+管理員	guan li yuan	1000
+官配	guan pei	1000
+關注	guan zhu	1000
+光模塊	guang mo kuai	1000
+光遇	guang yu	1000
+光與夜之戀	guang yu ye zhi lian	1000
+鬼畜	gui chu	1000
+國產替代	guo chan ti dai	1000
+過審	guo shen	1000
+哈基米	ha ji mi	1000
+哈基米音樂	ha ji mi yin yue	1000
+哈基米之歌	ha ji mi zhi ge	1000
+海底撈	hai di lao	1000
+海洋經濟	hai yang jing ji	1000
+漢服	han fu	1000
+汗流浹背	han liu jia bei	1000
+汗流浹背了	han liu jia bei le	1000
+漢子茶	han zi cha	1000
+好嗑	hao ke	1000
+好磕	hao ke	1000
+好哭	hao ku	1000
+好物	hao wu	1000
+好耶	hao ye	1000
+和平精英	he ping jing ying	1000
+嘿嘿	hei hei	1000
+嘿嘿嘿	hei hei hei	1000
+黑神話	hei shen hua	1000
+黑神話悟空	hei shen hua wu kong	1000
+哼唧	heng ji	1000
+洪荒之力	hong huang zhi li	1000
+鴻蒙	hong meng	1000
+紅溫	hong wen	1000
+互關	hu guan	1000
+互聯網嘴替	hu lian wang zui ti	1000
+虎撲	hu pu	1000
+滬上阿姨	hu shang a yi	1000
+畫師	hua shi	1000
+換電	huan dian	1000
+幻覺	huan jue	1000
+黃仁勳	huang ren xun	1000
+繪文字	hui wen zi	1000
+回消息	hui xiao xi	1000
+回憶殺	hui yi sha	1000
+混剪	hun jian	1000
+活人感	huo ren gan	1000
+活整挺好	huo zheng ting hao	1000
+激光雷達	ji guang lei da	1000
+極氪	ji ke	1000
+集美	ji mei	1000
+即夢	ji meng	1000
+假嘟	jia du	1000
+家人們	jia ren men	1000
+加油鴨	jia you ya	1000
+賈躍亭	jia yue ting	1000
+鍵盤俠	jian pan xia	1000
+剪映	jian ying	1000
+姜萍	jiang ping	1000
+醬香拿鐵	jiang xiang na tie	1000
+交個朋友	jiao ge peng you	1000
+嬌牛馬	jiao niu ma	1000
+腳趾摳地	jiao zhi kou di	1000
+解封	jie feng	1000
+解構	jie gou	1000
+傑克蘇	jie ke su	1000
+截圖	jie tu	1000
+解約	jie yue	1000
+錦鯉	jin li	1000
+錦鯉附體	jin li fu ti	1000
+金手指	jin shou zhi	1000
+禁言	jin yan	1000
+精神內耗	jing shen nei hao	1000
+精準推送	jing zhun tui song	1000
+救命	jiu ming	1000
+救命啊	jiu ming a	1000
+舉報	ju bao	1000
+劇荒	ju huang	1000
+巨量	ju liang	1000
+具身智能	ju shen zhi neng	1000
+劇透	ju tou	1000
+卷不動	juan bu dong	1000
+卷王	juan wang	1000
+絕了	jue le	1000
+絕區零	jue qu ling	1000
+卡脖子	ka bo zi	1000
+卡哇伊	ka wa yi	1000
+開盒	kai he	1000
+開箱	kai xiang	1000
+開源模型	kai yuan mo xing	1000
+考研人	kao yan ren	1000
+氪不改命	ke bu gai ming	1000
+嗑到了	ke dao le	1000
+磕到了	ke dao le	1000
+氪金	ke jin	1000
+可控核聚變	ke kong he ju bian	1000
+氪佬	ke lao	1000
+可靈	ke ling	1000
+科目三	ke mu san	1000
+嗑死我了	ke si wo le	1000
+肯德基	ken de ji	1000
+恐龍抗狼	kong long kang lang	1000
+控評	kong ping	1000
+口碑	kou bei	1000
+摳出三室一廳	kou chu san shi yi ting	1000
+庫迪	ku di	1000
+快遞櫃	kuai di gui	1000
+快手	kuai shou	1000
+狂飆	kuang biao	1000
+拉踩	la cai	1000
+辣耳朵	la er duo	1000
+拉黑	la hei	1000
+辣眼睛	la yan jing	1000
+爛梗	lan geng	1000
+藍色妖姬	lan se yao ji	1000
+藍瘦香菇	lan shou xiang gu	1000
+爛尾	lan wei	1000
+老番	lao fan	1000
+老梗	lao geng	1000
+老六	lao liu	1000
+老司機	lao si ji	1000
+老鐵	lao tie	1000
+樂子	le zi	1000
+樂子人	le zi ren	1000
+淚崩	lei beng	1000
+雷軍	lei jun	1000
+淚目	lei mu	1000
+立繪	li hui	1000
+李佳琦	li jia qi	1000
+理想	li xiang	1000
+戀愛腦	lian ai nao	1000
+漣水中專	lian shui zhong zhuan	1000
+練習生	lian xi sheng	1000
+戀與深空	lian yu shen kong	1000
+連載	lian zai	1000
+戀綜	lian zong	1000
+糧倉	liang cang	1000
+量子計算	liang zi ji suan	1000
+聊天搭子	liao tian da zi	1000
+療愈經濟	liao yu jing ji	1000
+零跑	ling pao	1000
+流浪地球	liu lang di qiu	1000
+流量	liu liang	1000
+龍傲天	long ao tian	1000
+龍王	long wang	1000
+樓主	lou zhu	1000
+擼貓	lu mao	1000
+錄屏	lu ping	1000
+路人	lu ren	1000
+路人緣	lu ren yuan	1000
+路透	lu tou	1000
+露營經濟	lu ying jing ji	1000
+蘿蔔快跑	luo bo kuai pao	1000
+蘿莉	luo li	1000
+洛麗塔	luo li ta	1000
+羅永浩	luo yong hao	1000
+綠茶	lv cha	1000
+綠茶婊	lv cha biao	1000
+旅遊搭子	lv you da zi	1000
+媽寶男	ma bao nan	1000
+媽寶女	ma bao nv	1000
+瑪麗蘇	ma li su	1000
+嗎嘍	ma lou	1000
+嗎嘍文學	ma lou wen xue	1000
+馬斯克	ma si ke	1000
+麥當勞	mai dang lao	1000
+麥門	mai men	1000
+麥門永存	mai men yong cun	1000
+曼波	man bo	1000
+曼波曼波	man bo man bo	1000
+漫長的季節	man chang de ji jie	1000
+盲盒	mang he	1000
+貓薄荷	mao bo he	1000
+貓耳	mao er	1000
+貓耳女僕	mao er nv pu	1000
+貓咖	mao ka	1000
+貓控	mao kong	1000
+貓糧	mao liang	1000
+貓門	mao men	1000
+貓娘	mao niang	1000
+冒泡	mao pao	1000
+貓砂	mao sha	1000
+茅臺	mao tai	1000
+貓條	mao tiao	1000
+貓窩	mao wo	1000
+貓一杯	mao yi bei	1000
+貓主子	mao zhu zi	1000
+貓抓板	mao zhua ban	1000
+麼麼噠	me me da	1000
+玫瑰的故事	mei gui de gu shi	1000
+美拉德	mei la de	1000
+美拉德穿搭	mei la de chuan da	1000
+美圖	mei tu	1000
+美顏	mei yan	1000
+萌點	meng dian	1000
+萌娘	meng niang	1000
+萌系	meng xi	1000
+萌戰	meng zhan	1000
+迷你世界	mi ni shi jie	1000
+蜜雪冰城	mi xue bing cheng	1000
+棉花娃娃	mian hua wa wa	1000
+秒回	miao hui	1000
+喵星	miao xing	1000
+喵星人	miao xing ren	1000
+民配	min pei	1000
+名場面	ming chang mian	1000
+鳴潮	ming chao	1000
+名梗	ming geng	1000
+明日方舟	ming ri fang zhou	1000
+摸摸	mo mo	1000
+摸摸頭	mo mo tou	1000
+磨皮	mo pi	1000
+摸魚	mo yu	1000
+摸魚搭子	mo yu da zi	1000
+拿捏	na nie	1000
+奶茶	nai cha	1000
+奈雪的茶	nai xue de cha	1000
+南方小土豆	nan fang xiao tu dou	1000
+男團	nan tuan	1000
+腦機接口	nao ji jie kou	1000
+哪吒	ne zha	1000
+哪吒汽車	ne zha qi che	1000
+內耗	nei hao	1000
+內卷	nei juan	1000
+你個老六	ni ge lao liu	1000
+你是我的神	ni shi wo de shen	1000
+逆水寒	ni shui han	1000
+逆襲	ni xi	1000
+檸檬精	ning meng jing	1000
+扭蛋	niu dan	1000
+牛馬	niu ma	1000
+牛馬打工人	niu ma da gong ren	1000
+濃人	nong ren	1000
+女僕	nv pu	1000
+女僕裝	nv pu zhuang	1000
+女團	nv tuan	1000
+歐皇	ou huang	1000
+歐氣	ou qi	1000
+偶像夢幻祭	ou xiang meng huan ji	1000
+排隊	pai dui	1000
+潘宏	pan hong	1000
+胖貓	pang mao	1000
+澎湃	peng pai	1000
+朋友圈	peng you quan	1000
+皮皮蝦	pi pi xia	1000
+皮皮蝦我們走	pi pi xia wo men zou	1000
+皮套	pi tao	1000
+闢謠	pi yao	1000
+片酬	pian chou	1000
+票房	piao fang	1000
+屏蔽	ping bi	1000
+評論	ping lun	1000
+破大防	po da fang	1000
+破防	po fang	1000
+破防了	po fang le	1000
+破圈	po quan	1000
+潑天的富貴	po tian de fu gui	1000
+蒲公英	pu gong ying	1000
+普信男	pu xin nan	1000
+普信女	pu xin nv	1000
+棄番	qi fan	1000
+起飛	qi fei	1000
+七顆猩猩	qi ke xing xing	1000
+氣泡	qi pao	1000
+騎行熱	qi xing re	1000
+千川	qian chuan	1000
+潛水	qian shui	1000
+強迫症	qiang po zheng	1000
+切爾西	qie er xi	1000
+切片	qie pian	1000
+秦朗	qin lang	1000
+親親	qin qin	1000
+清單	qing dan	1000
+輕社交	qing she jiao	1000
+情緒價值	qing xu jia zhi	1000
+情緒穩定	qing xu wen ding	1000
+情緒消費	qing xu xiao fei	1000
+輕舟已過萬重山	qing zhou yi guo wan chong shan	1000
+求放過	qiu fang guo	1000
+去班味	qu ban wei	1000
+取關	qu guan	1000
+去有風的地方	qu you feng de di fang	1000
+圈粉	quan fen	1000
+犬門	quan men	1000
+羣聊	qun liao	1000
+羣主	qun zhu	1000
+燃爆	ran bao	1000
+熱門	re men	1000
+熱搜	re sou	1000
+熱血	re xue	1000
+人形機器人	ren xing ji qi ren	1000
+如鳶	ru yuan	1000
+軟萌	ruan meng	1000
+瑞幸	rui xing	1000
+賽博寵物	sai bo chong wu	1000
+賽博對賬	sai bo dui zhang	1000
+賽博功德	sai bo gong de	1000
+賽博家人	sai bo jia ren	1000
+賽博老公	sai bo lao gong	1000
+賽博老婆	sai bo lao po	1000
+賽博朋克	sai bo peng ke	1000
+賽博菩薩	sai bo pu sa	1000
+賽博算命	sai bo suan ming	1000
+賽博養寵	sai bo yang chong	1000
+賽力斯	sai li si	1000
+三創	san chuang	1000
+三次元	san ci yuan	1000
+三坑	san keng	1000
+三連	san lian	1000
+三刷	san shua	1000
+三體	san ti	1000
+三無	san wu	1000
+三隻羊	san zhi yang	1000
+喪系	sang xi	1000
+沙雕	sha diao	1000
+沙雕動畫	sha diao dong hua	1000
+沙發	sha fa	1000
+殺瘋了	sha feng le	1000
+上班如上墳	shang ban ru shang fen	1000
+上熱門	shang re men	1000
+上頭	shang tou	1000
+上頭了	shang tou le	1000
+上下文窗口	shang xia wen chuang kou	1000
+商業航天	shang ye hang tian	1000
+燒腦	shao nao	1000
+社畜	she chu	1000
+社交恐懼症	she jiao kong ju zheng	1000
+社交牛逼症	she jiao niu bi zheng	1000
+社恐	she kong	1000
+社恐症	she kong zheng	1000
+社牛	she niu	1000
+社牛症	she niu zheng	1000
+社死	she si	1000
+社死現場	she si xian chang	1000
+深度求索	shen du qiu suo	1000
+審覈	shen he	1000
+神回	shen hui	1000
+申訴	shen su	1000
+神醫	shen yi	1000
+神作	shen zuo	1000
+生成式人工智能	sheng cheng shi ren gong zhi neng	1000
+聲控	sheng kong	1000
+世界之外	shi jie zhi wai	1000
+十連	shi lian	1000
+視頻號	shi pin hao	1000
+室溫超導	shi wen chao dao	1000
+事業腦	shi ye nao	1000
+手辦	shou ban	1000
+收藏	shou cang	1000
+獸耳	shou er	1000
+首發經濟	shou fa jing ji	1000
+手控	shou kong	1000
+收視率	shou shi lv	1000
+手書	shou shu	1000
+書荒	shu huang	1000
+薯條	shu tiao	1000
+數智化	shu zhi hua	1000
+數字人	shu zi ren	1000
+刷劇	shua ju	1000
+刷屏	shua ping	1000
+爽點	shuang dian	1000
+爽劇	shuang ju	1000
+爽文	shuang wen	1000
+水靈靈	shui ling ling	1000
+水羣	shui qun	1000
+思維鏈	si wei lian	1000
+私信	si xin	1000
+鬆弛感	song chi gan	1000
+算法推薦	suan fa tui jian	1000
+酸了	suan le	1000
+算力	suan li	1000
+塌房	ta fang	1000
+塔羅	ta luo	1000
+太棒了	tai bang le	1000
+臺積電	tai ji dian	1000
+太監	tai jian	1000
+泰褲辣	tai ku la	1000
+太上頭了	tai shang tou le	1000
+探店	tan dian	1000
+躺平	tang ping	1000
+躺贏	tang ying	1000
+特斯拉	te si la	1000
+特種兵旅遊	te zhong bing lv you	1000
+特種兵式旅遊	te zhong bing shi lv you	1000
+騰訊混元	teng xun hun yuan	1000
+提供情緒價值	ti gong qing xu jia zhi	1000
+提示詞	ti shi ci	1000
+提示詞工程	ti shi ci gong cheng	1000
+甜度超標	tian du chao biao	1000
+天津大爺	tian jin da ye	1000
+天命人	tian ming ren	1000
+天吶	tian na	1000
+天哪	tian na	1000
+天然呆	tian ran dai	1000
+天水麻辣燙	tian shui ma la tang	1000
+甜死我了	tian si wo le	1000
+跳水大爺	tiao shui da ye	1000
+貼吧	tie ba	1000
+貼貼	tie tie	1000
+貼圖	tie tu	1000
+聽泉	ting quan	1000
+聽泉鑑寶	ting quan jian bao	1000
+聽泉賞寶	ting quan shang bao	1000
+聽我說謝謝你	ting wo shuo xie xie ni	1000
+痛包	tong bao	1000
+痛車	tong che	1000
+同人	tong ren	1000
+同人圖	tong ren tu	1000
+同人文	tong ren wen	1000
+同人誌	tong ren zhi	1000
+通義千問	tong yi qian wen	1000
+投幣	tou bi	1000
+偷感	tou gan	1000
+投流	tou liu	1000
+投屏	tou ping	1000
+投手	tou shou	1000
+頭像框	tou xiang kuang	1000
+圖生視頻	tu sheng shi pin	1000
+土味短劇	tu wei duan ju	1000
+團長	tuan zhang	1000
+推薦	tui jian	1000
+腿控	tui kong	1000
+推理模型	tui li mo xing	1000
+退退退	tui tui tui	1000
+拖延症	tuo yan zheng	1000
+挖呀挖	wa ya wa	1000
+歪了	wai le	1000
+外賣員	wai mai yuan	1000
+晚八	wan ba	1000
+玩梗	wan geng	1000
+完結	wan jie	1000
+網暴	wang bao	1000
+網購	wang gou	1000
+網紅	wang hong	1000
+網紅店	wang hong dian	1000
+王媽	wang ma	1000
+網文	wang wen	1000
+王者榮耀	wang zhe rong yao	1000
+微博	wei bo	1000
+未定事件簿	wei ding shi jian bu	1000
+微度假	wei du jia	1000
+微短劇	wei duan ju	1000
+唯粉	wei fen	1000
+違規	wei gui	1000
+尾款人	wei kuan ren	1000
+蔚來	wei lai	1000
+威馬	wei ma	1000
+微調	wei tiao	1000
+衛星互聯網	wei xing hu lian wang	1000
+薇婭	wei ya	1000
+違約金	wei yue jin	1000
+文荒	wen huang	1000
+問界	wen jie	1000
+文生視頻	wen sheng shi pin	1000
+文生圖	wen sheng tu	1000
+文心一言	wen xin yi yan	1000
+臥槽	wo cao	1000
+我的阿勒泰	wo de a lei tai	1000
+我的神	wo de shen	1000
+我的世界	wo de shi jie	1000
+我的天	wo de tian	1000
+我靠	wo kao	1000
+我勒個豆	wo lei ge dou	1000
+我勒個去	wo lei ge qu	1000
+窩囊廢文學	wo nang fei wen xue	1000
+窩囊文學	wo nang wen xue	1000
+我去	wo qu	1000
+我太難了	wo tai nan le	1000
+我真的會謝	wo zhen de hui xie	1000
+蕪湖	wu hu	1000
+蕪湖起飛	wu hu qi fei	1000
+物料	wu liao	1000
+無人機配送	wu ren ji pei song	1000
+無人駕駛	wu ren jia shi	1000
+無痛爬山	wu tong pa shan	1000
+嗚嗚	wu wu	1000
+嗚嗚嗚	wu wu wu	1000
+無限暖暖	wu xian nuan nuan	1000
+喜茶	xi cha	1000
+洗地	xi di	1000
+洗耳朵	xi er duo	1000
+吸貓	xi mao	1000
+洗眼睛	xi yan jing	1000
+下次丕定	xia ci pi ding	1000
+下次一定	xia ci yi ding	1000
+下飯	xia fan	1000
+下飯劇	xia fan ju	1000
+下飯綜藝	xia fan zong yi	1000
+下頭	xia tou	1000
+下頭男	xia tou nan	1000
+下頭女	xia tou nv	1000
+下週回國	xia zhou hui guo	1000
+限流	xian liu	1000
+顯眼包	xian yan bao	1000
+鹹魚	xian yu	1000
+鹹魚翻身	xian yu fan shen	1000
+縣域旅遊	xian yu lv you	1000
+鄉村遊	xiang cun you	1000
+享界	xiang jie	1000
+小保底	xiao bao di	1000
+笑不活了	xiao bu huo le	1000
+小程序	xiao cheng xu	1000
+小丑	xiao chou	1000
+小丑竟是我自己	xiao chou jing shi wo zi ji	1000
+小孩哥	xiao hai ge	1000
+小孩姐	xiao hai jie	1000
+小黑屋	xiao hei wu	1000
+小紅書	xiao hong shu	1000
+小米汽車	xiao mi qi che	1000
+小鵬	xiao peng	1000
+笑死	xiao si	1000
+笑死我了	xiao si wo le	1000
+小學生	xiao xue sheng	1000
+小楊哥	xiao yang ge	1000
+小作文	xiao zuo wen	1000
+謝帝	xie di	1000
+邪修	xie xiu	1000
+辛巴	xin ba	1000
+新番	xin fan	1000
+新梗	xin geng	1000
+心機	xin ji	1000
+心機婊	xin ji biao	1000
+新能源車	xin neng yuan che	1000
+信息繭房	xin xi jian fang	1000
+星巴克	xing ba ke	1000
+星期四	xing qi si	1000
+星圖	xing tu	1000
+星座	xing zuo	1000
+修圖	xiu tu	1000
+修仙	xiu xian	1000
+續命	xu ming	1000
+虛擬偶像	xu ni ou xiang	1000
+虛擬主播	xu ni zhu bo	1000
+玄不救非	xuan bu jiu fei	1000
+選秀	xuan xiu	1000
+玄學	xuan xue	1000
+懸疑	xuan yi	1000
+血糖飆升	xue tang biao sheng	1000
+雪王	xue wang	1000
+學習搭子	xue xi da zi	1000
+訊飛星火	xun fei xing huo	1000
+顏控	yan kong	1000
+炎上	yan shang	1000
+顏文字	yan wen zi	1000
+顏性戀	yan xing lian	1000
+研學遊	yan xue you	1000
+燕雲十六聲	yan yun shi liu sheng	1000
+遙遙領先	yao yao ling xian	1000
+液冷	ye leng	1000
+爺青回	ye qing hui	1000
+爺青結	ye qing jie	1000
+胰島素	yi dao su	1000
+已讀不回	yi du bu hui	1000
+已讀亂回	yi du luan hui	1000
+一鍵三連	yi jian san lian	1000
+已老實	yi lao shi	1000
+已老實求放過	yi lao shi qiu fang guo	1000
+意難平	yi nan ping	1000
+儀式感	yi shi gan	1000
+銀髮經濟	yin fa jing ji	1000
+引戰	yin zhan	1000
+音綜	yin zong	1000
+硬控	ying kong	1000
+英偉達	ying wei da	1000
+營業	ying ye	1000
+嚶嚶嚶	ying ying ying	1000
+應援	ying yuan	1000
+永封	yong feng	1000
+餘承東	yu cheng dong	1000
+與輝同行	yu hui tong xing	1000
+御姐	yu jie	1000
+俞敏洪	yu min hong	1000
+元寶	yuan bao	1000
+元夢之星	yuan meng zhi xing	1000
+元氣	yuan qi	1000
+原神	yuan shen	1000
+原神啓動	yuan shen qi dong	1000
+約稿	yue gao	1000
+越獄	yue yu	1000
+月之暗面	yue zhi an mian	1000
+雲拜年	yun bai nian	1000
+雲辦公	yun ban gong	1000
+雲包場	yun bao chang	1000
+雲蹦迪	yun beng di	1000
+雲畢業	yun bi ye	1000
+雲燈會	yun deng hui	1000
+運動搭子	yun dong da zi	1000
+雲乾杯	yun gan bei	1000
+雲過年	yun guo nian	1000
+雲喝酒	yun he jiu	1000
+雲監工	yun jian gong	1000
+運鏡	yun jing	1000
+雲聚餐	yun ju can	1000
+雲考試	yun kao shi	1000
+雲課堂	yun ke tang	1000
+雲旅遊	yun lv you	1000
+雲面試	yun mian shi	1000
+雲廟會	yun miao hui	1000
+雲賞花	yun shang hua	1000
+雲賞月	yun shang yue	1000
+雲通關	yun tong guan	1000
+雲團圓	yun tuan yuan	1000
+雲玩家	yun wan jia	1000
+雲吸貓	yun xi mao	1000
+雲相親	yun xiang qin	1000
+雲演唱會	yun yan chang hui	1000
+雲煙花	yun yan hua	1000
+雲養狗	yun yang gou	1000
+雲養貓	yun yang mao	1000
+雲應援	yun ying yuan	1000
+雲追星	yun zhui xing	1000
+早八	zao ba	1000
+早八人	zao ba ren	1000
+造梗	zao geng	1000
+扎心了	zha xin le	1000
+扎心了老鐵	zha xin le lao tie	1000
+占卜	zhan bu	1000
+站姐	zhan jie	1000
+戰神	zhan shen	1000
+丈母孃	zhang mu niang	1000
+真人秀	zhen ren xiu	1000
+真下頭	zhen xia tou	1000
+真香	zhen xiang	1000
+真香定律	zhen xiang ding lv	1000
+整活	zheng huo	1000
+蒸餾	zheng liu	1000
+正太	zheng tai	1000
+直播	zhi bo	1000
+直播間	zhi bo jian	1000
+直播事故	zhi bo shi gu	1000
+知乎	zhi hu	1000
+智界	zhi jie	1000
+直男	zhi nan	1000
+智能駕駛	zhi neng jia shi	1000
+智能體	zhi neng ti	1000
+直女	zhi nv	1000
+紙片人	zhi pian ren	1000
+紙片人老公	zhi pian ren lao gong	1000
+紙片人老婆	zhi pian ren lao po	1000
+智譜清言	zhi pu qing yan	1000
+智算中心	zhi suan zhong xin	1000
+智性戀	zhi xing lian	1000
+紙性戀	zhi xing lian	1000
+質疑理解成爲	zhi yi li jie cheng wei	1000
+質疑理解成爲超越	zhi yi li jie cheng wei chao yue	1000
+治癒	zhi yu	1000
+致鬱	zhi yu	1000
+治癒系	zhi yu xi	1000
+致鬱系	zhi yu xi	1000
+種草	zhong cao	1000
+中二	zhong er	1000
+中二病	zhong er bing	1000
+中控	zhong kong	1000
+中之人	zhong zhi ren	1000
+主包	zhu bao	1000
+主播	zhu bo	1000
+助播	zhu bo	1000
+主打一個	zhu da yi ge	1000
+硃砂痣	zhu sha zhi	1000
+主題包	zhu ti bao	1000
+轉發	zhuan fa	1000
+轉運	zhuan yun	1000
+追番	zhui fan	1000
+追更	zhui geng	1000
+追劇	zhui ju	1000
+贅婿	zhui xu	1000
+淄博燒烤	zi bo shao kao	1000
+自動駕駛	zi dong jia shi	1000
+綜藝	zong yi	1000
+嘴替	zui ti	1000
+尊嘟	zun du	1000
+尊嘟假嘟	zun du jia du	1000
+尊界	zun jie	1000

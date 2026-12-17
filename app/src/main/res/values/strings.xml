@@ -251,7 +251,7 @@
     <string name="mneko_voice_unavailable">Speech model unavailable</string>
     <string name="mneko">Mneko</string>
     <string name="mneko_enabled">Enable Mneko</string>
-    <string name="mneko_enabled_summary">Append the fixed suffix and a kaomoji when you finish a sentence</string>
+    <string name="mneko_enabled_summary">Append the suffix and a kaomoji only when you tap Send on the keyboard</string>
     <string name="mneko_library_enabled">Built-in kaomoji library</string>
     <string name="mneko_library_enabled_summary">Mix curated kaomoji with the bundled library. Turn off to use curated ones only</string>
     <string name="mneko_allow_in_search">Append in search fields</string>

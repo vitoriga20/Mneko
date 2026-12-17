@@ -8,9 +8,9 @@ enum class InputSource(val eligible: Boolean) {
     TYPED(true), CANDIDATE(true), VOICE(true), PASTE(false), EXTERNAL(false),
 }
 
-/** Main thread only. A new event invalidates any previous timer and voice callback. */
+/** Main thread only. A new event invalidates the previous send snapshot and voice callback. */
 class InputSession {
-    data class Task(val snapshot: EditorSnapshot, val trigger: MnekoTrigger, val delayMs: Long)
+    data class Task(val snapshot: EditorSnapshot, val trigger: MnekoTrigger)
 
     private var revision = 0L
     private var voice: Long? = null
@@ -23,15 +23,9 @@ class InputSession {
         voice = null
     }
 
-    fun schedule(snapshot: EditorSnapshot, config: MnekoConfig): Task {
+    fun armForSend(snapshot: EditorSnapshot): Task {
         cancel()
-        val task = if (snapshot.before.lastOrNull()?.let { it in config.terminalChars } == true) {
-            Task(snapshot, MnekoTrigger.TERMINAL_FALLBACK, config.terminalFallbackMs)
-        } else {
-            Task(snapshot, MnekoTrigger.IDLE_FALLBACK, config.idleFallbackMs)
-        }
-        pending = task
-        return task
+        return Task(snapshot, MnekoTrigger.ENTER).also { pending = it }
     }
 
     fun take(task: Task? = pending): Task? {

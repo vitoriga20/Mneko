@@ -204,6 +204,10 @@ class KeyboardWindow(di: DI) :
     private fun smartMatchKeyboard(): String {
         // 主题的布局中包含方案id，直接采用
         val currentSchema = rime.run { statusCached }.schemaId
+        if (currentSchema.startsWith("mneko_pinyin") &&
+            theme.usesMnekoToolbar &&
+            "qwerty" in presetKeyboardIds
+        ) return "qwerty"
         if (presetKeyboardIds.contains(currentSchema)) {
             return currentSchema
         }
@@ -305,7 +309,7 @@ class KeyboardWindow(di: DI) :
                         InputType.TYPE_CLASS_NUMBER,
                         InputType.TYPE_CLASS_PHONE,
                         InputType.TYPE_CLASS_DATETIME,
-                        -> "number"
+                        -> if ("numpad" in presetKeyboardIds) "numpad" else "number"
 
                         InputType.TYPE_CLASS_TEXT -> {
                             when (info.inputType and InputType.TYPE_MASK_VARIATION) {

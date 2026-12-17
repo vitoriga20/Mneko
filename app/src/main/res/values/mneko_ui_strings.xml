@@ -33,7 +33,7 @@
     <string name="mneko_ui_engine_title">Mneko expression engine</string>
     <string name="mneko_ui_engine_on">On · senses emotion at sentence end</string>
     <string name="mneko_ui_engine_off">Paused · keeps original text</string>
-    <string name="mneko_ui_preview_meta">Playful / auto append</string>
+    <string name="mneko_ui_preview_meta">Playful / on keyboard send</string>
     <string name="mneko_ui_preview_local">Processed on device</string>
     <string name="mneko_ui_engine_footer">12 moods · curated kaomoji</string>
     <string name="mneko_ui_engine_adjust">Adjust engine</string>

@@ -106,6 +106,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             if (prefs.mneko.isOwnKey(key)) {
                 voiceEngine.cancel()
                 mneko.reload()
+                inputView?.tools?.refresh()
             }
         }
 
@@ -215,7 +216,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         mneko.start()
         PreferenceManager.getDefaultSharedPreferences(this)
             .registerOnSharedPreferenceChangeListener(mnekoSettingsListener)
-        voiceEngine = MnekoVoiceEngine(this, mneko)
+        voiceEngine = MnekoVoiceEngine(this, mneko) { active, level -> inputView?.tools?.voice(active, level) }
         lifecycleScope.launch {
             jobs.consumeEach { it.join() }
         }
@@ -384,8 +385,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     private fun handleReturnKey() {
         val info = currentInputEditorInfo
-        mneko.onConfirmEnter()
         val action = EditorEnterAction.resolve(info.inputType, info.imeOptions, info.actionId, info.actionLabel)
+        if (action == EditorInfo.IME_ACTION_SEND) mneko.onSend() else mneko.invalidate()
         if (action == null) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         } else {
@@ -395,8 +396,26 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     /**
      * 语音输入入口：端侧离线识别，长按空格开始录音，
-     * 松手结束并上屏，识别结果经喵语自动追加。
+     * 松手结束并上屏，发送前不追加喵语。
      */
+    internal fun hasVoiceToolbar() = inputView?.tools != null
+    internal fun beginHeldVoice() = voiceEngine.start()
+    internal fun cancelVoiceInput() = voiceEngine.cancel()
+    internal fun canUseTools() = canUseActiveText() &&
+        ((currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0 &&
+        !rime.run { statusCached.isComposing }
+    internal fun resizeKeyboard() {
+        val scope = themeScope ?: return
+        val info = currentInputEditorInfo ?: return
+        replaceInputView(scope).startInput(info, restarting = true)
+    }
+
+    internal fun openSymbols(): Boolean {
+        val tools = inputView?.tools ?: return false
+        tools.symbols()
+        return true
+    }
+
     fun startVoiceInput() {
         voiceEngine.toggle()
     }
@@ -627,6 +646,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
         voiceEngine.cancel()
+        inputView?.tools?.close()
         mneko.onInputViewStarted(attribute)
         InputFeedbackManager.startInput()
         postRimeJob {
@@ -652,7 +672,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
         voiceEngine.cancel()
-        mneko.onFinishInput(finishingInput)
+        mneko.invalidate()
+        inputView?.tools?.close()
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
         candidatesView?.dismissCandidateActionMenu()
@@ -835,6 +856,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && inputView?.tools?.back() == true) return true
         if (inputDeviceManager.evaluateOnKeyDown(event, this)) {
             decorLocationUpdated = false
             forceShowSelf()

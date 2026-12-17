@@ -250,7 +250,7 @@
     <string name="mneko_voice_unavailable">语音模型不可用</string>
     <string name="mneko">喵语</string>
     <string name="mneko_enabled">启用喵语</string>
-    <string name="mneko_enabled_summary">说完一句后自动追加固定后缀与颜文字</string>
+    <string name="mneko_enabled_summary">仅在点击键盘上的发送键时追加后缀与颜文字</string>
     <string name="mneko_library_enabled">内置颜文字材料库</string>
     <string name="mneko_library_enabled_summary">把精选颜文字与材料库混合使用；关闭后只用精选</string>
     <string name="mneko_allow_in_search">搜索框里也追加</string>

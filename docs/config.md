@@ -3,12 +3,14 @@
 唯一配置源：`app/src/main/assets/mneko/mneko_config.json`。
 代码中不保存任何默认值；任一必填键缺失、类型错误或取值非法时，功能整体禁用（仅 DEBUG 日志）。
 
+点喵语键盘的「发送」键时，输入法先确认宿主声明的动作为 `IME_ACTION_SEND`，再核对输入框、光标和文本快照。宿主应用自带的发送按钮不会触发追加。更换输入框、收起键盘和修改选区会使原快照失效。
+
 ## 顶层
 
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `version` | int | 1 | 配置版本，必须 > 0 |
-| `enabled` | bool | true | 总开关 |
+| `enabled` | bool | true | 控制键盘发送时的后缀和颜文字，语音输入有独立开关 |
 | `debug_log` | bool | false | 仅控制 DEBUG 级别 Timber 日志，默认关闭 |
 | `meow_token` | string | "喵" | 固定追加词，不得为空 |
 | `separator` | string | " " | 喵与颜文字之间的分隔符；无颜文字时不出现 |
@@ -20,8 +22,8 @@
 | `min_cjk_chars` | int | 1 | 整句最少汉字数；1 表示单字消息也会追加 |
 | `min_cjk_ratio` | double | 0.2 | 汉字占非空白字符的最低比例 |
 | `paste_burst_chars` | int | 8 | 无快照调用时拦截光标异常增长。运行时以剪贴板来源和当前快照共同防止误写 |
-| `terminal_fallback_ms` | long | 250 | 句末标点兜底触发的等待时间 |
-| `idle_fallback_ms` | long | 300 | 无标点的停顿时间。组字、退格、改变选区或继续输入会作废旧任务。宿主提前发送时允许漏加，不回填 |
+| `terminal_fallback_ms` | long | 250 | 兼容旧配置，输入标点不触发追加 |
+| `idle_fallback_ms` | long | 300 | 兼容旧配置，停顿不触发追加 |
 | `recent_applied_ttl_ms` | long | 5000 | 旧版兼容字段。去重按有效输入轮次执行，清空重输不受时间窗限制 |
 | `recent_applied_limit` | int | 16 | 旧版兼容字段。已取消跨输入框历史记录 |
 | `allow_in_search` | bool | false | 是否允许在 `IME_ACTION_SEARCH` 输入框追加；设置页「搜索框里也追加」可覆盖 |
@@ -32,7 +34,7 @@
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `enabled` | bool | true | 语音输入总开关 |
-| `return_append_delay_ms` | long | 350 | 旧版兼容字段。停用外部回填推断，只有当前录音会话能触发语音追加 |
+| `return_append_delay_ms` | long | 350 | 兼容旧配置，语音结束只上屏识别文字 |
 | `result_max_chars` | int | 120 | 单次识别结果最多采纳的字符数 |
 | `record_max_ms` | long | 15000 | 单次录音上限（长按不松手时的保护） |
 

@@ -6,6 +6,8 @@
 package com.osfans.trime.ime.bar.ui
 
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.ViewAnimator
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -132,7 +134,22 @@ class AlwaysUi(
         buttonsUi.root.children.forEach { (it as ToolButton).option?.let { add(it) } }
     }
 
+    private var customBar: View? = null
+
+    fun mount(bar: View) {
+        customBar = bar
+        root.addView(bar, ConstraintLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        updateState(currentState)
+    }
+
     fun updateState(state: State) {
+        customBar?.let {
+            it.visibility = if (state == State.Toolbar) View.VISIBLE else View.GONE
+            val original = if (state == State.Toolbar) View.GONE else View.VISIBLE
+            animator.visibility = original
+            leftMostButton.visibility = original
+            rightMostButton.visibility = original
+        }
         Timber.d("Switch always ui to $state")
         animator.displayedChild = state.ordinal
         currentState = state

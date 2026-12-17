@@ -248,7 +248,7 @@
     <string name="ignore_system_gesture_insets">忽略系統手勢插邊</string>
     <string name="mneko">喵語</string>
     <string name="mneko_enabled">啟用喵語</string>
-    <string name="mneko_enabled_summary">說完一句後自動追加固定後綴與顏文字</string>
+    <string name="mneko_enabled_summary">僅在點擊鍵盤上的傳送鍵時追加後綴與顏文字</string>
     <string name="mneko_library_enabled">內建顏文字素材庫</string>
     <string name="mneko_library_enabled_summary">把精選顏文字與素材庫混合使用；關閉後只用精選</string>
     <string name="mneko_allow_in_search">搜尋框裡也追加</string>

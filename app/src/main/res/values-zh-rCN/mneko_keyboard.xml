@@ -1,0 +1,5 @@
+<resources>
+    <string name="mneko_local_send">仅测试发送效果，消息未发出</string>
+    <string name="mneko_release_cancel">松开取消</string>
+    <string name="mneko_slide_cancel">上滑取消</string>
+</resources>

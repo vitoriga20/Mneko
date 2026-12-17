@@ -1,0 +1,5 @@
+<resources>
+    <string name="mneko_local_send">Local send test only. Nothing was sent.</string>
+    <string name="mneko_release_cancel">Release to cancel</string>
+    <string name="mneko_slide_cancel">Slide up to cancel</string>
+</resources>

@@ -110,7 +110,12 @@ class Keyboard(
                 theme.style.keyboardHeightLand,
                 context.isLandscapeMode(),
             ),
-        ) { context.dp(it) }
+        ) {
+            val scale = if (theme.usesMnekoToolbar) {
+                context.getSharedPreferences("keyboard_tools", 0).getInt("height", 100).coerceIn(85, 125)
+            } else 100
+            context.dp(it) * scale / 100
+        }
 
     private val expandKeypressArea: Boolean by AppPrefs.defaultInstance().keyboard.expandKeypressArea
 

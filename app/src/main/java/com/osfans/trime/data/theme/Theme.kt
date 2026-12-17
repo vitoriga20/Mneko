@@ -31,6 +31,9 @@ data class Theme(
     val fallbackColors: Map<String, String> = emptyMap(),
     val toolBar: ToolBar = ToolBar(),
 ) {
+    internal val usesMnekoToolbar: Boolean
+        get() = toolBar.primaryButton?.foreground?.style == "res@mneko_ime_tool_menu"
+
     val fonts by lazy { ThemeFonts(this) }
 
     @Transient

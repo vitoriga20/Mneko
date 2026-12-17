@@ -4,7 +4,7 @@
 schema:
   schema_id: mneko_pinyin
   name: 喵语
-  version: '0.26'
+  version: '0.27'
   author:
     - 佛振 <chen.sst@gmail.com>
   description: |
@@ -16,6 +16,7 @@ schema:
       * opencc - 开放中文转换
   dependencies:
     - stroke
+    - mneko_shortcuts
 
 switches:
   - name: ascii_mode
@@ -48,6 +49,7 @@ engine:
   translators:
     - punct_translator
     - table_translator@custom_phrase
+    - table_translator@mneko_shortcuts
     - reverse_lookup_translator
     - script_translator
   filters:
@@ -65,10 +67,19 @@ speller:
 
 translator:
   dictionary: mneko_pinyin
+  enable_user_dict: true
+  enable_sentence: true
   preedit_format:
     - xform/([nl])v/$1ü/
     - xform/([nl])ue/$1üe/
     - xform/([jqxy])v/$1u/
+
+mneko_shortcuts:
+  dictionary: mneko_shortcuts
+  enable_completion: false
+  enable_sentence: false
+  enable_user_dict: false
+  initial_quality: 8
 
 custom_phrase:
   dictionary: ""

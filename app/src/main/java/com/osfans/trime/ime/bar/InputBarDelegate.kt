@@ -147,6 +147,8 @@ class InputBarDelegate(override val di: DI) :
         }
     }
 
+    fun mountToolbar(bar: View) = alwaysUi.mount(bar)
+
     private val alwaysUi: AlwaysUi by lazy {
         AlwaysUi(context, scope) { action ->
             // A touch that started on the toolbar can finish after candidates replace it.

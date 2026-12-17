@@ -32,7 +32,7 @@ style:
   keyboard_padding_land: 40 #横屏模式下，屏幕左右两侧与键盘的距离（避免横屏按键过度拉伸变形）
   keyboard_padding_land_bottom: 0 #横屏模式下，屏幕下侧与键盘的距离
   key_font: symbol.ttf #键盘字型
-  key_border: 1 #按键边线宽度：纸感细线
+  key_border: 0
   key_height: 44 #键高
   key_long_text_size: 16 #長标签字號
   key_text_size: 24 #键字號
@@ -47,7 +47,7 @@ style:
   preview_offset: -12 #按键提示縱向偏移
   preview_text_size: 40 #按键提示字號
   reset_ascii_mode_on_focus_change: false #焦点变更弹起输入法软键盘时，重置 ascii_mode
-  round_corner: 5 #按键圓角半徑：原型 5px 细圆角
+  round_corner: 7
   shadow_radius: 0.0 #按键陰影半徑
   symbol_font: symbol.ttf #符号字型
   symbol_text_size: 10 #符号字號
@@ -159,13 +159,13 @@ preset_color_schemes:
     hilited_on_key_back_color: 0x147d78 #標明按键打開状态背景
     hilited_on_key_text_color: 0xfbfaf6 #標明按键打開状态文字
     hilited_text_color: 0x147d78 #標明編碼
-    key_back_color: 0xfbfaf6 #按键背景：键帽纸色
+    key_back_color: 0xffffff #按键背景：键帽纸色
     key_border_color: 0xd6d6cc #按键边线
     key_symbol_color: 0x69716b #按键符号
     key_text_color: 0x17211e #按键文字
-    keyboard_back_color: 0xf3f1ea #键盘背景：纸面
+    keyboard_back_color: 0xe1eae9 #键盘背景：纸面
     label_color: 0x69716b #标签
-    off_key_back_color: 0xe9e7de #按键關閉状态背景
+    off_key_back_color: 0xcbdad8 #按键關閉状态背景
     off_key_text_color: 0x69716b #按键關閉状态文字
     on_key_back_color: 0x147d78 #按键打開状态背景
     on_key_text_color: 0xfbfaf6 #按键打開状态文字
@@ -175,7 +175,45 @@ preset_color_schemes:
     text_color: 0x17211e #編碼
     text_back_color: 0xf3f1ea #編碼區背景
     root_background: 0xf3f1ea #整个键盘区背景
-    candidate_background: 0xf3f1ea #候选栏整体背景
+    candidate_background: 0xe1eae9 #候选栏整体背景
+
+  mneko_night:
+    name: 喵语夜色
+    author: 喵语 Mneko
+    back_color: 0x192928
+    border_color: 0x263c39
+    candidate_separator_color: 0x263c39
+    candidate_text_color: 0xe4f2ef
+    comment_text_color: 0x9ab5af
+    hilited_back_color: 0x233c39
+    hilited_candidate_back_color: 0x2e514e
+    hilited_candidate_text_color: 0x75d9cb
+    hilited_comment_text_color: 0x75d9cb
+    hilited_key_back_color: 0x147d78
+    hilited_key_symbol_color: 0xfbfaf6
+    hilited_key_text_color: 0xfbfaf6
+    hilited_off_key_back_color: 0x147d78
+    hilited_off_key_text_color: 0xfbfaf6
+    hilited_on_key_back_color: 0x147d78
+    hilited_on_key_text_color: 0xfbfaf6
+    hilited_text_color: 0x75d9cb
+    key_back_color: 0x304542
+    key_border_color: 0x263c39
+    key_symbol_color: 0x9ab5af
+    key_text_color: 0xe4f2ef
+    keyboard_back_color: 0x192928
+    label_color: 0x9ab5af
+    off_key_back_color: 0x233c39
+    off_key_text_color: 0x9ab5af
+    on_key_back_color: 0x147d78
+    on_key_text_color: 0xfbfaf6
+    preview_back_color: 0x304542
+    preview_text_color: 0xe4f2ef
+    shadow_color: 0x263c39
+    text_color: 0xe4f2ef
+    text_back_color: 0x192928
+    root_background: 0x192928
+    candidate_background: 0x192928
 
   aqua:
     name: 碧水／Aqua
@@ -886,7 +924,7 @@ preset_keys:
   Return2: {label: 回车, send: Return }
   Hide: {label: 隐藏, send: BACK}
   BackSpace: {label: 退格, repeatable: true, send: BackSpace}
-  space: {repeatable: false, functional: false, send: space}
+  space: {label: 空格, repeatable: false, functional: false, send: space}
   space1: {label: 空格, repeatable: false, functional: false, send: space}
   Escape: {label: Esc, send: Escape}
   Home: {label: 行首, send: Home}
@@ -918,17 +956,17 @@ preset_keys:
   CommitComment: {label: 编码, send: Control+Shift+Return}
   DeleteCandidate: {label: 删词, send: Control+Delete}
   # rime状态
-  Mode_switch: {toggle: ascii_mode, send: SWITCH_CHARSET, states: [ 中文, 西文 ]}
+  Mode_switch: {toggle: ascii_mode, send: SWITCH_CHARSET, states: [ 中/英, 英/中 ]}
   Zenkaku_Hankaku: {toggle: full_shape, send: SWITCH_CHARSET, states: [ 半角, 全角 ]}
   Henkan: {toggle: simplification, send: SWITCH_CHARSET, states: [ 繁体, 简体 ]}
   Charset_switch: {toggle: extended_charset, send: SWITCH_CHARSET, states: [ 常用, 增广 ]}
   Punct_switch: {toggle: ascii_punct, send: SWITCH_CHARSET, states: [ 。，, ．， ]}
   #切换键盘
   Keyboard_symbols: {label: 符号, send: Eisu_toggle, select: symbols}
-  Keyboard_number: {label: 数字, send: Eisu_toggle, select: number}
+  Keyboard_number: {label: '123', send: Eisu_toggle, select: number}
   Keyboard_mini: {label: 迷你, send: Eisu_toggle, select: mini}
   Keyboard_letter: {label: 字母, send: Eisu_toggle, select: default}
-  Keyboard_default: {label: 返回, send: Eisu_toggle, select: .default}
+  Keyboard_default: {label: ABC, send: Eisu_toggle, select: .default}
   Keyboard_switch: {label: 键盘, send: Eisu_toggle, select: .next}
   liquid_keyboard_switch: { label: 更多, send: FUNCTION, command: liquid_keyboard, option: "更多" }
   liquid_keyboard_exit: {label: 返回, send: FUNCTION, command: liquid_keyboard, option: "-1"}  #退出liquidkeyboard
@@ -1057,7 +1095,7 @@ preset_keyboards:
       - {click: Mode_switch, long_click: Menu}
       - {click: space, long_click: VOICE_ASSIST, width: 30}
       - {click: "'", long_click: '"'}
-      - {click: BackSpace, width: 15}
+      - {click: BackSpace, width: 15, key_back_color: off_key_back_color}
       - {click: Return, composing: Return1, long_click: CommitComment, width: 15, key_back_color: 0x147d78, key_text_color: 0xfbfaf6}
   mini:
     name: 精简键盘
@@ -1142,7 +1180,7 @@ preset_keyboards:
     - {click: 'b', long_click: '~'}
     - {click: 'n', long_click: '"'}
     - {click: 'm', long_click: "MoeDict"}
-    - {click: BackSpace, width: 15}
+    - {click: BackSpace, width: 15, key_back_color: off_key_back_color}
     - {click: Mode_switch, long_click: Menu, width: 15}
     - {click: Keyboard_symbols, long_click: Keyboard_number}
     - {click: ',', long_click: '<'}
@@ -1194,7 +1232,7 @@ preset_keyboards:
     - {click: Keyboard_symbols, long_click: Keyboard_number}
     - {click: Mode_switch, long_click: Menu}
     - {click: space, long_click: VOICE_ASSIST, width: 40}
-    - {click: BackSpace, width: 15}
+    - {click: BackSpace, width: 15, key_back_color: off_key_back_color}
     - {click: Return, composing: Return1, long_click: CommitComment, width: 15}
   qwerty:
     name: 预设26键
@@ -1235,7 +1273,7 @@ preset_keyboards:
     - {click: 'k', long_click: ':'}
     - {click: 'l', long_click: ';'}
     - {width: 5}
-    - {click: Shift_L, send_bindings: false, width: 15}
+    - {click: Shift_L, send_bindings: false, width: 15, key_back_color: off_key_back_color}
     - {click: 'z', long_click: '`'}
     - {click: 'x', long_click: cut}
     - {click: 'c', long_click: copy}
@@ -1243,14 +1281,13 @@ preset_keyboards:
     - {click: 'b', long_click: Time, swipe_up: Date}
     - {click: 'n', long_click: '"'}
     - {click: 'm', long_click: "'"}
-    - {click: BackSpace, swipe_left: Escape, width: 15}
-    - {click: Mode_switch, long_click: Menu, width: 15}
-    - {click: Keyboard_symbols, long_click: Keyboard_number}
-    - {click: ',', long_click: '<'}
-    - {click: space, long_click: VOICE_ASSIST, width: 30}
-    - {click: '.', long_click: '>'}
-    - {click: '/', long_click: '?'}
-    - {click: Return, composing: Return1, long_click: CommitComment, width: 15}
+    - {click: BackSpace, swipe_left: Escape, width: 15, key_back_color: off_key_back_color}
+    - {click: Keyboard_number, long_click: Keyboard_symbols, width: 14, key_back_color: off_key_back_color}
+    - {click: Mode_switch, long_click: Menu, width: 14, key_back_color: off_key_back_color}
+    - {click: ',', width: 9}
+    - {click: space, long_click: VOICE_ASSIST, width: 35}
+    - {click: '.', width: 9}
+    - {click: Return, composing: Return1, width: 19, key_back_color: 0x147d78, key_text_color: 0xffffff}
   us_intl:
     name: 美式国际
     author: "Terry Tsang <archerindigo@gmail.com>"
@@ -1307,6 +1344,47 @@ preset_keyboards:
     - {click: BackSpace, swipe_right: Delete, swipe_left: Escape, width: 15}
     - {click: Return, long_click: CommitComment, width: 15}
   number:
+    name: 数字符号
+    width: 10
+    height: 54
+    keys:
+    - {click: 'KP_1'}
+    - {click: 'KP_2'}
+    - {click: 'KP_3'}
+    - {click: 'KP_4'}
+    - {click: 'KP_5'}
+    - {click: 'KP_6'}
+    - {click: 'KP_7'}
+    - {click: 'KP_8'}
+    - {click: 'KP_9'}
+    - {click: 'KP_0'}
+    - {width: 5}
+    - {click: '！'}
+    - {click: '？'}
+    - {click: '、'}
+    - {click: '：'}
+    - {click: '；'}
+    - {click: '（'}
+    - {click: '）'}
+    - {click: '～'}
+    - {click: '@'}
+    - {width: 5}
+    - {click: Keyboard_symbols, width: 15, key_back_color: off_key_back_color}
+    - {click: '「'}
+    - {click: '」'}
+    - {click: '…'}
+    - {click: '—'}
+    - {click: '+'}
+    - {click: '-'}
+    - {click: '/'}
+    - {click: BackSpace, width: 15, key_back_color: off_key_back_color}
+    - {click: Keyboard_default, width: 14, key_back_color: off_key_back_color}
+    - {click: Mode_switch, long_click: Menu, width: 14, key_back_color: off_key_back_color}
+    - {click: ',', width: 9}
+    - {click: space, long_click: VOICE_ASSIST, width: 35}
+    - {click: '.', width: 9}
+    - {click: Return, composing: Return1, width: 19, key_back_color: 0x147d78, key_text_color: 0xffffff}
+  numpad:
     name: 预设数字
     author: "喵语 Mneko"
     width: 20

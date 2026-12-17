@@ -37,6 +37,7 @@ import kotlin.math.max
 class MnekoVoiceEngine(
     private val service: TrimeInputMethodService,
     private val runtime: MnekoRuntime,
+    private val activity: (Boolean, Float) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
@@ -60,31 +61,32 @@ class MnekoVoiceEngine(
         if (running.get()) requestStop() else start()
     }
 
-    fun start() {
-        if (closed) return
-        val voice = runtime.voiceConfig() ?: return
+    fun start(): Boolean {
+        if (closed) return false
+        val voice = runtime.voiceConfig() ?: return false
         if (ContextCompat.checkSelfPermission(service, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             // A permission dialog can outlive the original editor. Require a new gesture.
             MnekoVoicePermission.request(service) {}
-            return
+            return false
         }
-        if (running.get()) return
-        val token = runtime.beginVoiceInput() ?: return
+        if (running.get()) return false
+        val token = runtime.beginVoiceInput() ?: return false
         running.set(true)
         stopRequested = false
         cancelled = false
-        showOverlay(R.string.mneko_voice_preparing)
+        activity(true, 0f)
         worker.execute {
             val result = runCatching {
                 val model = MnekoVoiceModel.load(service) ?: error("model unavailable")
                 if (stopRequested) return@runCatching null
-                main.post { if (running.get() && !stopRequested) showOverlay(R.string.mneko_voice_listening) }
+                main.post { if (running.get() && !stopRequested) activity(true, 0.06f) }
                 record(model, voice)
             }
             main.post {
                 running.set(false)
+                activity(false, 0f)
                 hideOverlay()
                 if (!cancelled && result.isFailure) {
                     showOverlay(R.string.mneko_voice_unavailable)
@@ -93,17 +95,19 @@ class MnekoVoiceEngine(
                 runtime.onVoiceResult(token, if (cancelled) null else result.getOrNull())
             }
         }
+        return true
     }
 
     /** 长按松手：结束录音并上屏。 */
     private fun requestStop() {
         stopRequested = true
+        activity(false, 0f)
     }
 
     /** 收起键盘、切换输入框或服务销毁时调用：丢弃本次录音。 */
     fun cancel() {
         cancelled = true
-        stopRequested = true
+        requestStop()
         hideOverlay()
     }
 
@@ -160,6 +164,10 @@ class MnekoVoiceEngine(
                     failed = true
                     break
                 }
+                var energy = 0.0
+                for (i in 0 until read) energy += buffer[i].toDouble() * buffer[i]
+                val level = (kotlin.math.sqrt(energy / read) / 4500).coerceAtMost(1.0).toFloat()
+                main.post { if (running.get() && !stopRequested) activity(true, level) }
                 recognizer.acceptWaveForm(buffer, read)
                 if (SystemClock.elapsedRealtime() - startedAt >= voice.recordMaxMs) break
             }

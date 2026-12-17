@@ -33,6 +33,8 @@ class KeyView(
     private val keyboardActionListener: KeyboardActionListener,
 ) : GestureFrame(context) {
 
+    private var holdingVoice = false
+    private var cancelOnRelease = false
     private val service: TrimeInputMethodService
         get() = keyboardView.service
 
@@ -99,7 +101,11 @@ class KeyView(
                 } else if (isRepeatable) {
                     key.getAction(KeyBehavior.CLICK)?.let { processKeyAction(it, KeyBehavior.CLICK) }
                 }
-                if (!hasPopup) {
+                if (holdingVoice) {
+                    holdingVoice = false
+                    invalidate()
+                    if (cancelOnRelease) service.cancelVoiceInput() else service.stopVoiceInput()
+                } else if (!hasPopup) {
                     key.getAction(KeyBehavior.LONG_CLICK)?.let { keyboardActionListener.onActionReleased(it) }
                 }
             } else {
@@ -161,7 +167,13 @@ class KeyView(
                 showPopupKeyboard()
             } else if (hasLongPress) {
                 key.getAction(KeyBehavior.LONG_CLICK)?.let {
-                    processKeyAction(it, KeyBehavior.LONG_CLICK)
+                    if (it.code == KeyEvent.KEYCODE_VOICE_ASSIST && service.hasVoiceToolbar()) {
+                        holdingVoice = service.beginHeldVoice()
+                        cancelOnRelease = false
+                        invalidate()
+                    } else {
+                        processKeyAction(it, KeyBehavior.LONG_CLICK)
+                    }
                     setPressedState(false)
                     dismissPopupPreview()
                 }
@@ -169,13 +181,26 @@ class KeyView(
         }
 
         onMove = { x, y, isLongPress ->
+            if (holdingVoice && isLongPress) {
+                val cancel = y < -context.dp(18)
+                if (cancel != cancelOnRelease) {
+                    cancelOnRelease = cancel
+                    invalidate()
+                }
+            }
             if (isLongPress && hasPopup) {
                 popup.listener.onPopupAction(PopupAction.ChangeFocusAction(id, x, y))
             }
         }
 
         onCancel = {
-            key.getAction(KeyBehavior.LONG_CLICK)?.let { keyboardActionListener.onActionReleased(it) }
+            if (holdingVoice) {
+                holdingVoice = false
+                invalidate()
+                service.cancelVoiceInput()
+            } else {
+                key.getAction(KeyBehavior.LONG_CLICK)?.let { keyboardActionListener.onActionReleased(it) }
+            }
             deletedTextBuffer.clear()
             setPressedState(false)
             dismissPopupPreview()
@@ -273,7 +298,12 @@ class KeyView(
         drawBackground(canvas, key)
 
         val label = key.getLabel().let {
-            if (it == "enter_labels") keyboardView.labelEnter else it
+            when {
+                holdingVoice && cancelOnRelease -> context.getString(com.osfans.trime.R.string.mneko_release_cancel)
+                holdingVoice -> context.getString(com.osfans.trime.R.string.mneko_slide_cancel)
+                it == "enter_labels" -> keyboardView.labelEnter
+                else -> it
+            }
         }
 
         if (label.isNotEmpty()) {
@@ -308,7 +338,24 @@ class KeyView(
         bg.draw(canvas)
     }
 
+    private val functionIcon by lazy {
+        if (!theme.usesMnekoToolbar) return@lazy null
+        val res = when (key.click?.code) {
+            KeyEvent.KEYCODE_DEL -> com.osfans.trime.R.drawable.mneko_tool_del
+            KeyEvent.KEYCODE_SHIFT_LEFT -> com.osfans.trime.R.drawable.mneko_tool_shift
+            else -> return@lazy null
+        }
+        context.getDrawable(res)?.mutate()
+    }
+
     private fun drawLabel(canvas: Canvas, label: String) {
+        functionIcon?.let {
+            val r = context.dp(12)
+            it.setBounds(width / 2 - r, height / 2 - r, width / 2 + r, height / 2 + r)
+            it.setTint(key.getTextColor())
+            it.draw(canvas)
+            return
+        }
         val textColor = key.getTextColor()
         val textSize = sp(key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1 && !label.isIconFont) keyboardView.keyLongTextSize else keyboardView.keyTextSize)
 

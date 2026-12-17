@@ -114,15 +114,24 @@ class ThemeGoldenTest :
                 }
 
                 Then("color schemes and preset keys are decoded") {
-                    theme.presetColorSchemes.size shouldBe 37
+                    theme.presetColorSchemes.size shouldBe 38
+                    theme.presetColorSchemes shouldContainKey "mneko_night"
                     theme.presetKeys.size shouldBe 103
                     val brightnessDown = theme.presetKeys.getValue("BRIGHTNESS_DOWN")
                     brightnessDown.label shouldBe "亮度-"
                     brightnessDown.send shouldBe "BRIGHTNESS_DOWN"
                 }
 
-                Then("all 18 plain keyboards are decoded with their keys") {
-                    theme.presetKeyboards.size shouldBe 18
+                Then("all 19 plain keyboards are decoded with their keys") {
+                    theme.presetKeyboards.size shouldBe 19
+                    theme.presetKeyboards shouldContainKey "numpad"
+                    val digits = theme.presetKeyboards.getValue("number").keys
+                    digits[21].click shouldBe KeyActionToken.Plain("Keyboard_symbols")
+                    digits[30].click shouldBe KeyActionToken.Plain("Keyboard_default")
+                    val keys = theme.presetKeyboards.getValue("qwerty").keys
+                    keys.first().click shouldBe KeyActionToken.Plain("q")
+                    keys.takeLast(6).first().click shouldBe KeyActionToken.Plain("Keyboard_number")
+                    keys.takeLast(6)[3].longClick shouldBe KeyActionToken.Plain("VOICE_ASSIST")
                     theme.presetKeyboards shouldContainKey "default"
                     theme.presetKeyboards shouldContainKey "qwerty0"
                     theme.presetKeyboards shouldContainKey "cangjie5"

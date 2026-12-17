@@ -25,6 +25,7 @@ import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.InputBarDelegate
+import com.osfans.trime.ime.toolbar.KeyboardTools
 import com.osfans.trime.ime.broadcast.EnterKeyDisplayDelegate
 import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
 import com.osfans.trime.ime.broadcast.InputBroadcaster
@@ -128,6 +129,12 @@ class InputView(
     private val inputBar: InputBarDelegate by instance()
     private val keyboardWindow: KeyboardWindow by instance()
     private val liquidWindow: LiquidWindow by instance()
+    private val actions: CommonKeyboardActionListener by instance()
+    internal val tools = if (theme.usesMnekoToolbar) {
+        KeyboardTools(service, scope) { action ->
+            actions.listener.onAction(theme.resolveAction(action))
+        }
+    } else null
 
     private val candidatesMode by AppPrefs.defaultInstance().candidates.mode
 
@@ -171,6 +178,7 @@ class InputView(
         popup.refreshColors()
         keyboardWindow.refreshColors()
         inputBar.refreshColors()
+        tools?.refresh()
         preedit.refreshColors()
         windowManager.refreshColors()
     }
@@ -187,6 +195,8 @@ class InputView(
 
         keyboardBackground.imageDrawable = scope.drawable("keyboard_background")
 
+        // The original tool buttons resolve labels via KeyboardWindow.currentKeyboard.
+        tools?.let { inputBar.mountToolbar(it.toolbar) }
         keyboardView =
             constraintLayout {
                 isMotionEventSplittingEnabled = true
@@ -234,6 +244,12 @@ class InputView(
                         bottomOfParent()
                     },
                 )
+                tools?.panel?.let { panel ->
+                    add(panel, lParams(matchParent, 0) {
+                        topOfParent()
+                        above(bottomPaddingSpace)
+                    })
+                }
             }
 
         updateWindowViewHeightJob =
@@ -277,7 +293,11 @@ class InputView(
         }
         val sidePadding = keyboardSidePaddingPx
         val unset = LayoutParams.UNSET
-        if (sidePadding == 0) {
+        val hand = tools?.hand ?: 0
+        val extra = resources.displayMetrics.widthPixels / 5
+        val left = sidePadding + if (hand == 1) extra else 0
+        val right = sidePadding + if (hand == -1) extra else 0
+        if (left == 0 && right == 0) {
             // hide side padding space views when unnecessary
             leftPaddingSpace.visibility = View.GONE
             rightPaddingSpace.visibility = View.GONE
@@ -291,10 +311,10 @@ class InputView(
             leftPaddingSpace.visibility = View.VISIBLE
             rightPaddingSpace.visibility = View.VISIBLE
             leftPaddingSpace.updateLayoutParams {
-                width = sidePadding
+                width = left.coerceAtLeast(1)
             }
             rightPaddingSpace.updateLayoutParams {
-                width = sidePadding
+                width = right.coerceAtLeast(1)
             }
             windowManager.view.updateLayoutParams<LayoutParams> {
                 startToStart = unset
@@ -303,8 +323,8 @@ class InputView(
                 endToStartOf(rightPaddingSpace)
             }
         }
-        preedit.ui.root.setPadding(sidePadding, 0, sidePadding, 0)
-        inputBar.view.setPadding(sidePadding, 0, sidePadding, 0)
+        preedit.ui.root.setPadding(left, 0, right, 0)
+        inputBar.view.setPadding(left, 0, right, 0)
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
@@ -377,6 +397,7 @@ class InputView(
     fun handleInlineSuggestions(response: InlineSuggestionsResponse): Boolean = inputBar.handleInlineSuggestions(response)
 
     override fun onDetachedFromWindow() {
+        tools?.close()
         ViewCompat.setOnApplyWindowInsetsListener(this, null)
         // cancel the notification job and clear all broadcast receivers,
         // implies that InputView should not be attached again after detached.

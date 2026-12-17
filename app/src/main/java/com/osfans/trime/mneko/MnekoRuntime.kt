@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import timber.log.Timber
 
 /**
- * Android 胶水层：配置异步加载、编辑器上下文构建、句末标点兜底计时。
+ * Android 胶水层：配置异步加载、编辑器上下文构建、发送前校验。
  * 只持有 [InputMethodService] 以访问 InputConnection 等平台能力。
  */
 class MnekoRuntime(
@@ -37,7 +37,6 @@ class MnekoRuntime(
     private var committer: MnekoCommitter? = null
 
     private val session = InputSession()
-    private var timer: Runnable? = null
     private var connection: InputConnection? = null
     private var editorSuspended = false
     private var voiceSnapshot: EditorSnapshot? = null
@@ -89,10 +88,10 @@ class MnekoRuntime(
                     ?: return@Thread
                 val overrides = overridesProvider()
                 val effective = overrides.applyTo(loaded)
-                if (!effective.enabled || generation != loadGeneration.get()) return@Thread
+                if (generation != loadGeneration.get()) return@Thread
                 val pools = resolvePools(effective, overrides.kaomojiOverlay)
                 val model = runCatching { loadEmotionModel(effective) }.getOrNull()
-                val ready = MnekoCommitter(effective, model, pools)
+                val ready = MnekoCommitter(effective.copy(enabled = true), model, pools)
                 handler.post {
                     if (generation == loadGeneration.get()) {
                         config = effective
@@ -170,8 +169,6 @@ class MnekoRuntime(
     }
 
     fun invalidate() {
-        timer?.let { handler.removeCallbacks(it) }
-        timer = null
         session.cancel()
         connection = null
         voiceSnapshot = null
@@ -194,44 +191,25 @@ class MnekoRuntime(
 
     fun onTextCommitted(text: String, source: InputSource) {
         invalidate()
-        if (!source.eligible || text.isBlank()) return
+        if (config?.enabled != true || !source.eligible || text.isBlank()) return
         val cfg = config ?: return
         val sink = editor() ?: return
         val snapshot = sink.read(cfg.maxScanChars) ?: return
         if (!snapshot.before.endsWith(text) || snapshot.before.isBlank()) return
         connection = service.currentInputConnection
         committer?.onTextCommitted(text)
-        val task = session.schedule(snapshot, cfg)
-        if (source == InputSource.VOICE) {
-            confirm(MnekoTrigger.VOICE_INPUT)
-            return
-        }
-        timer = Runnable {
-            if (session.pending !== task) return@Runnable
-            if (!service.isInputViewShown) {
-                invalidate()
-                return@Runnable
-            }
-            confirm(task.trigger, task)
-        }.also { handler.postDelayed(it, task.delayMs) }
+        session.armForSend(snapshot)
     }
 
-    fun onConfirmEnter() = confirm(MnekoTrigger.ENTER)
-
-    fun onFinishInput(finishingInput: Boolean) {
-        if (!finishingInput && service.isInputViewShown) confirm(MnekoTrigger.KEYBOARD_HIDE)
-        invalidate()
-    }
-
-    private fun confirm(trigger: MnekoTrigger, expected: InputSession.Task? = session.pending) {
-        val task = session.take(expected) ?: return
+    fun onSend() {
+        val task = session.take() ?: return
         val current = connection
         invalidate()
         if (current == null || current !== service.currentInputConnection || safeComposing()) return
         runCatching {
             val sink = editor() ?: return
             val active = committer ?: return
-            active.confirm(trigger, sink, task.snapshot)
+            active.confirm(MnekoTrigger.ENTER, sink, task.snapshot)
             if (active.suspended) editorSuspended = true
         }.onFailure { debugLog("confirmation skipped") }
     }

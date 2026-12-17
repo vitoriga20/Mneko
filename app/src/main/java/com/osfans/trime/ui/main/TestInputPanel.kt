@@ -15,6 +15,7 @@ import android.os.Build
 import android.text.InputType
 import android.util.AttributeSet
 import android.view.Window
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -209,6 +210,14 @@ constructor(
         isFocusable = true
         isFocusableInTouchMode = true
         inputType = InputType.TYPE_CLASS_TEXT
+        imeOptions = EditorInfo.IME_ACTION_SEND
+        // Exercise the IME's send action locally. Leave the result visible in the test field.
+        setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_SEND) {
+                android.widget.Toast.makeText(context, R.string.mneko_local_send, android.widget.Toast.LENGTH_SHORT).show()
+                true
+            } else false
+        }
         minimumHeight = dp(48)
         textSize = 16f
         setPadding(dp(14))
@@ -324,6 +333,9 @@ constructor(
         selected = index
 
         val option = pillUi.option
+        input.imeOptions = if (option.inputType == InputType.TYPE_CLASS_TEXT) {
+            EditorInfo.IME_ACTION_SEND
+        } else EditorInfo.IME_ACTION_DONE
         input.inputType = option.inputType
         input.setHint(option.hint)
         updateFieldIcon(option.icon)

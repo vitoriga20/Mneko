@@ -174,6 +174,9 @@ class MnekoCommitter(
                 if (preprocessor.requiresUserConfirmation(normalized)) {
                     return MnekoOutcome(false, GateReason.NEEDS_CONFIRMATION)
                 }
+                if (emotion.label == Emotion.NEUTRAL) {
+                    return MnekoOutcome(false, GateReason.NO_EMOTION)
+                }
                 if (emotion.confidence < config.emotion.kaomojiMinConfidence) {
                     return MnekoOutcome(false, GateReason.LOW_CONFIDENCE)
                 }

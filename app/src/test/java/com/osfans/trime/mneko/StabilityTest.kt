@@ -71,6 +71,7 @@ class StabilityTest : BehaviorSpec({
                 val sink = FakeTextSink(original).apply { maxTextLength = 43 }
                 val c = TestFixtures.committer(cfg)
                 c.onTextCommitted(original)
+                c.setMoodOverride(original, com.osfans.trime.mneko.emotion.Mood.TIRED) shouldBe true
                 c.confirm(enter, sink).applied shouldBe false
                 sink.snapshot() shouldBe original
                 sink.cursor shouldBe original.length
@@ -107,6 +108,7 @@ class StabilityTest : BehaviorSpec({
                 val sink = FakeTextSink(original).apply { ignoreDeletes = true; maxTextLength = 43 }
                 val c = TestFixtures.committer(cfg)
                 c.onTextCommitted(original)
+                c.setMoodOverride(original, com.osfans.trime.mneko.emotion.Mood.TIRED) shouldBe true
                 c.confirm(enter, sink).applied shouldBe false
                 sink.snapshot() shouldBe original
                 sink.cursor shouldBe 41

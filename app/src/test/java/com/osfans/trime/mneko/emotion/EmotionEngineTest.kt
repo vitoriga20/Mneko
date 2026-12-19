@@ -140,6 +140,17 @@ class EmotionEngineTest :
                 result.label shouldBe Emotion.HAPPY
                 result.confidence shouldBeGreaterThan 0.6
             }
+            Then("录取报喜和完成项目后的爽快感识别为开心") {
+                val offer = engine.evaluate("我拿到录取通知了，开心", "！")
+                offer.label shouldBe Emotion.HAPPY
+                offer.mood shouldBe Mood.HAPPY
+                offer.confidence shouldBeGreaterThan 0.6
+
+                val project = engine.evaluate("终于把项目做完了，太爽了", "")
+                project.label shouldBe Emotion.HAPPY
+                project.mood shouldBe Mood.HAPPY
+                project.confidence shouldBeGreaterThan 0.6
+            }
             Then("晒死我了更接近无奈而不是开心") {
                 val result = engine.evaluate("今天太阳好大，要晒死我了", "")
                 result.label shouldBe Emotion.SPEECHLESS

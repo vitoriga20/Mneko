@@ -134,4 +134,31 @@ class EmotionEngineTest :
                 engine.evaluate("麻烦你转告一下", "。").label shouldBe Emotion.NEUTRAL
             }
         }
+        Given("当前句独立语义识别") {
+            Then("常用开心表达不依赖上一句") {
+                val result = engine.evaluate("我好开心啊", "")
+                result.label shouldBe Emotion.HAPPY
+                result.confidence shouldBeGreaterThan 0.6
+            }
+            Then("晒死我了更接近无奈而不是开心") {
+                val result = engine.evaluate("今天太阳好大，要晒死我了", "")
+                result.label shouldBe Emotion.SPEECHLESS
+                result.confidence shouldBeGreaterThan 0.6
+            }
+            Then("抽卡出金识别为惊喜") {
+                val result = engine.evaluate("卧槽，我十连出金了", "")
+                result.label shouldBe Emotion.SURPRISED
+                result.confidence shouldBeGreaterThan 0.6
+            }
+            Then("没有明确情绪、问句、敏感内容和反讽不制造情绪") {
+                engine.evaluate("我今天过生日", "").label shouldBe Emotion.NEUTRAL
+                engine.evaluate("你开心吗？", "？").label shouldBe Emotion.NEUTRAL
+                engine.evaluate("我母亲去世了", "").label shouldBe Emotion.NEUTRAL
+                engine.evaluate("真开心啊，又要加班了", "").label shouldBe Emotion.NEUTRAL
+            }
+            Then("否定开心被识别为不开心") {
+                engine.evaluate("我不开心", "").label shouldBe Emotion.SAD
+            }
+        }
+
     })

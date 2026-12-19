@@ -111,6 +111,7 @@ data class EmotionConfig(
     @SerialName("english_patterns") val englishPatterns: List<LexiconEntry>,
     /** 内置字符 n-gram 情绪模型；缺省或关闭时只用规则。 */
     val model: EmotionModelConfig? = null,
+    val safety: EmotionSafetyConfig,
 )
 
 /**
@@ -130,6 +131,19 @@ data class EmotionModifierConfig(
 )
 
 /** 内置情绪模型：资产路径、完整性校验与模型主导阈值。 */
+@Serializable
+data class EmotionSafetyConfig(
+    @SerialName("protected_topics") val protectedTopics: List<String>,
+    @SerialName("question_markers") val questionMarkers: List<String>,
+    @SerialName("self_person_markers") val selfPersonMarkers: List<String>,
+    @SerialName("other_person_markers") val otherPersonMarkers: List<String>,
+    @SerialName("subject_scope_chars") val subjectScopeChars: Int,
+    @SerialName("irony_markers") val ironyMarkers: List<String>,
+    @SerialName("irony_positive_markers") val ironyPositiveMarkers: List<String>,
+    @SerialName("irony_negative_markers") val ironyNegativeMarkers: List<String>,
+    @SerialName("irony_contrast_markers") val ironyContrastMarkers: List<String>,
+)
+
 @Serializable
 data class EmotionModelConfig(
     val enabled: Boolean,
@@ -214,6 +228,7 @@ object MnekoConfigLoader {
         }
         config.emotion.model?.let { errors += validateModel(it) }
         errors += validateModifiers(config.emotion.modifiers)
+        errors += validateSafety(config.emotion.safety)
         if (config.kaomojiLibrary.enabled && config.kaomojiLibrary.indexAsset.isBlank()) {
             errors += "kaomoji_library_index_asset"
         }
@@ -257,6 +272,21 @@ object MnekoConfigLoader {
         if (model.minConfidence !in 0.0..1.0) errors += "model_min_confidence"
         if (model.minMargin !in 0.0..1.0) errors += "model_min_margin"
         if (model.minMargin >= model.minConfidence) errors += "model_threshold_order"
+        return errors
+    }
+
+    private fun validateSafety(safety: EmotionSafetyConfig): List<String> {
+        val errors = mutableListOf<String>()
+        if (safety.protectedTopics.isEmpty()) errors += "safety_protected_topics"
+        if (safety.questionMarkers.isEmpty()) errors += "safety_question_markers"
+        if (safety.selfPersonMarkers.isEmpty()) errors += "safety_self_person_markers"
+        if (safety.otherPersonMarkers.isEmpty()) errors += "safety_other_person_markers"
+        if (safety.subjectScopeChars <= 0) errors += "safety_subject_scope_chars"
+        val phrases =
+            safety.protectedTopics + safety.questionMarkers + safety.selfPersonMarkers +
+                safety.otherPersonMarkers + safety.ironyMarkers + safety.ironyPositiveMarkers +
+                safety.ironyNegativeMarkers + safety.ironyContrastMarkers
+        if (phrases.any { it.isBlank() }) errors += "safety_blank_phrase"
         return errors
     }
 

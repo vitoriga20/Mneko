@@ -28,6 +28,7 @@ enum class GateReason {
     LOW_CJK_RATIO,
     DUPLICATE,
     INJECT_FAILED,
+    SUPPRESSED_CONTENT,
 }
 
 data class GateResult(

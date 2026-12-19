@@ -19,8 +19,8 @@ class EmotionPreprocessorTest :
                 preprocessor.isNegatedAt("别难过", 1) shouldBe true
             }
             Then("否定词不在窗口内不生效") {
-                // 已知局限：否定词与情绪词之间隔着谓词时不判定为否定。
-                preprocessor.isNegatedAt("我不觉得累", 4) shouldBe false
+                // 否定词与情绪词之间隔着短谓词时也能识别。
+                preprocessor.isNegatedAt("我不觉得累", 4) shouldBe true
             }
             Then("含否定字但语义肯定的固定表达不算否定") {
                 preprocessor.isNegatedAt("差不多累死了", 3) shouldBe false
@@ -67,4 +67,21 @@ class EmotionPreprocessorTest :
                 preprocessor.negatesOnlyEmotion("今天天气还行") shouldBe false
             }
         }
+        Given("独立单句安全边界") {
+            Then("问句和他人情绪不归属输入者") {
+                preprocessor.isQuestionAboutMood("你开心吗？") shouldBe true
+                preprocessor.isAttributedToOther("你怎么这么开心") shouldBe true
+                preprocessor.isAttributedToOther("我跟你说，我好开心") shouldBe false
+            }
+            Then("敏感话题与反讽被拦截") {
+                preprocessor.isProtectedContent("我母亲去世了") shouldBe true
+                preprocessor.isSarcastic("真开心啊，又要加班了") shouldBe true
+                preprocessor.isSarcastic("我好开心，今天没加班") shouldBe false
+            }
+            Then("已有颜文字或 Emoji 不重复追加") {
+                preprocessor.containsExistingExpression("我好开心 (＾▽＾)") shouldBe true
+                preprocessor.containsExistingExpression("今天真好 😄") shouldBe true
+            }
+        }
+
     })

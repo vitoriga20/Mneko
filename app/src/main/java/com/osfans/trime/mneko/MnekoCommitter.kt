@@ -10,7 +10,6 @@ import com.osfans.trime.mneko.emotion.EmotionFusion
 import com.osfans.trime.mneko.emotion.EmotionModel
 import com.osfans.trime.mneko.emotion.EmotionPreprocessor
 import com.osfans.trime.mneko.emotion.EmotionResult
-import com.osfans.trime.mneko.emotion.EmotionSource
 import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.ContextGate
 import com.osfans.trime.mneko.gate.GateReason
@@ -50,7 +49,14 @@ class MnekoCommitter(
     private val gate = ContextGate.createDefault(tracker)
     private val preprocessor = EmotionPreprocessor(config.emotion)
     private val emotionEngine = EmotionEngine(config.emotion, preprocessor)
-    private val emotionFusion = EmotionFusion(model, config.emotion.model, preprocessor)
+    private val emotionFusion =
+        EmotionFusion(
+            model,
+            config.emotion.model,
+            preprocessor,
+            config.emotion.neutralMaxConfidence,
+            config.emotion.kaomojiMinConfidence,
+        )
     private val selector = KaomojiSelector(kaomojiPools, config.kaomojiSelection)
     private val injector = TextInjector()
 
@@ -58,6 +64,7 @@ class MnekoCommitter(
     private var expectedCursorLength: Int = UNKNOWN_LENGTH
 
     private var pending = false
+    private var manualMoodOverride: Pair<String, Mood>? = null
     var suspended = false
         private set
 
@@ -77,11 +84,36 @@ class MnekoCommitter(
         if (expectedCursorLength >= 0) expectedCursorLength += text.length
     }
 
+    fun previewMood(beforeCursor: String): Mood? {
+        val extracted = tracker.extract(beforeCursor) ?: return null
+        val sentence = tracker.normalize(extracted.sentence)
+        if (sentence.isBlank() || preprocessor.shouldSuppressAutoAppend(sentence)) return null
+        manualMoodOverride?.let { override ->
+            if (override.first == sentence) return override.second
+            manualMoodOverride = null
+        }
+        val start = clock()
+        val rules = emotionEngine.evaluate(sentence, extracted.terminal)
+        val emotion = emotionFusion.evaluate(sentence, rules)
+        val budget = if (emotionFusion.usesModel) EmotionEngine.MODEL_BUDGET_MS else EmotionEngine.BUDGET_MS
+        if (EmotionEngine.budgetExceeded(clock() - start, budget)) return null
+        return resolveMood(emotion).takeUnless { it.isNeutral }
+    }
+
+    fun setMoodOverride(beforeCursor: String, mood: Mood): Boolean {
+        val extracted = tracker.extract(beforeCursor) ?: return false
+        val sentence = tracker.normalize(extracted.sentence)
+        if (sentence.isBlank() || preprocessor.shouldSuppressAutoAppend(sentence)) return false
+        manualMoodOverride = sentence to mood
+        return true
+    }
+
     fun onEditorFinished() {
         tracker.reset()
         pending = false
         context = null
         expectedCursorLength = UNKNOWN_LENGTH
+        manualMoodOverride = null
     }
 
     fun confirm(
@@ -117,15 +149,23 @@ class MnekoCommitter(
         if (!armed) return MnekoOutcome(false, GateReason.DUPLICATE)
         val gateResult = gate.shouldApply(ctx, normalized, config)
         if (!gateResult.allowed) return MnekoOutcome(false, gateResult.reason)
+        if (preprocessor.shouldSuppressAutoAppend(normalized)) {
+            manualMoodOverride = null
+            return MnekoOutcome(false, GateReason.SUPPRESSED_CONTENT)
+        }
 
+        val manual = manualMoodOverride?.takeIf { it.first == normalized }
+        manualMoodOverride = null
         val start = clock()
         val rules = emotionEngine.evaluate(normalized, extracted.terminal)
         val emotion = emotionFusion.evaluate(normalized, rules)
         val elapsed = clock() - start
         val budget = if (emotionFusion.usesModel) EmotionEngine.MODEL_BUDGET_MS else EmotionEngine.BUDGET_MS
-        val mood = if (EmotionEngine.budgetExceeded(elapsed, budget)) Mood.NEUTRAL else resolveMood(emotion)
+        val mood =
+            manual?.second
+                ?: if (EmotionEngine.budgetExceeded(elapsed, budget)) Mood.NEUTRAL else resolveMood(emotion)
 
-        val kaomoji = selector.select(mood) ?: ""
+        val kaomoji = if (mood.isNeutral) "" else selector.select(mood) ?: ""
 
         val meowCore =
             if (kaomoji.isEmpty()) {
@@ -148,20 +188,13 @@ class MnekoCommitter(
         return MnekoOutcome(true, GateReason.ALLOWED)
     }
 
-    /**
-     * 颜文字路由：强信号用细类，弱信号降级到粗类同名细类，无信号用中性。
-     *
-     * 只要通过闸门就会给出一个颜文字，不再因为置信度不足而整条丢失；
-     * 降级到粗类同名细类可避免弱证据下输出 love/shy/pain 这类强断言。
-     */
     private fun resolveMood(emotion: EmotionResult): Mood =
-        when {
-            emotion.label == Emotion.NEUTRAL -> Mood.NEUTRAL
-            emotion.source == EmotionSource.MODEL -> emotion.mood
-            emotion.confidence >= config.emotion.kaomojiMinConfidence -> emotion.mood
-            emotion.confidence >= config.emotion.neutralMaxConfidence ->
-                Mood.fromConfig(emotion.label.configName) ?: emotion.mood
-            else -> Mood.NEUTRAL
+        if (emotion.label == Emotion.NEUTRAL ||
+            emotion.confidence < config.emotion.kaomojiMinConfidence
+        ) {
+            Mood.NEUTRAL
+        } else {
+            emotion.mood
         }
 
     private companion object {

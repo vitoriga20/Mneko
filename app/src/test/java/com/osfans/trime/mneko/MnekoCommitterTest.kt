@@ -6,6 +6,7 @@ package com.osfans.trime.mneko
 
 import com.osfans.trime.mneko.emotion.EmotionModel
 import com.osfans.trime.mneko.emotion.TinyEmotionModel
+import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.GateReason
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.doubles.shouldBeLessThan
@@ -54,10 +55,10 @@ class MnekoCommitterTest :
                 outcome.applied shouldBe true
                 text shouldBe "今天真好喵 (＾▽＾)"
             }
-            Then("模型判 neutral 时用中性颜文字") {
+            Then("模型 neutral 不得覆盖高置信规则") {
                 val (text, outcome) = confirm("烦死了。", cfg = cfg, model = model)
                 outcome.applied shouldBe true
-                (text.startsWith("烦死了喵 (") && text.endsWith(")。")) shouldBe true
+                text shouldBe "烦死了喵 (￣^￣)。"
             }
         }
 
@@ -279,6 +280,56 @@ class MnekoCommitterTest :
                     confirm("今天的会议真的好长。明天早起。", cursorIndex = 9)
                 outcome.applied shouldBe true
                 text shouldBe "今天的会议真的好长喵 (－_－) zzZ。明天早起。"
+            }
+        }
+
+        Given("独立情绪识别与安全追加") {
+            Then("开心句能独立识别") {
+                val (text, outcome) = confirm("我好开心啊")
+                outcome.applied shouldBe true
+                text shouldBe "我好开心啊喵 (＾▽＾)"
+            }
+            Then("天气抱怨识别为无奈") {
+                val (text, outcome) = confirm("今天太阳好大，要晒死我了")
+                outcome.applied shouldBe true
+                text.contains("￣▽￣") shouldBe true
+            }
+            Then("普通中性句只保留喵后缀，不随机追加 neutral 表情") {
+                val (text, outcome) = confirm("我今天过生日")
+                outcome.applied shouldBe true
+                text shouldBe "我今天过生日喵"
+            }
+            Then("问句、丧亲内容、反讽和已有表情不做任何追加") {
+                val cases = listOf(
+                    "你开心吗？",
+                    "我母亲去世了",
+                    "真开心啊，又要加班了",
+                    "我好开心 (＾▽＾)",
+                )
+                cases.forEach { sentence ->
+                    val (text, outcome) = confirm(sentence)
+                    text shouldBe sentence
+                    outcome.applied shouldBe false
+                    outcome.reason shouldBe GateReason.SUPPRESSED_CONTENT
+                }
+            }
+        }
+
+        Given("猫猫实时预览与单句纠正") {
+            Then("预览只使用当前句，纠正仅对这一句生效") {
+                val committer = TestFixtures.committer(config)
+                committer.previewMood("我好开心啊") shouldBe Mood.HAPPY
+                committer.setMoodOverride("我好开心啊", Mood.SPEECHLESS) shouldBe true
+                committer.previewMood("我好开心啊") shouldBe Mood.SPEECHLESS
+                committer.onTextCommitted("我好开心啊")
+                val sink = FakeTextSink("我好开心啊")
+                val outcome = committer.confirm(MnekoTrigger.ENTER, sink)
+                outcome.applied shouldBe true
+                sink.snapshot().contains("￣▽￣") shouldBe true
+            }
+            Then("敏感内容不能通过手动纠正绕过安全闸门") {
+                val committer = TestFixtures.committer(config)
+                committer.setMoodOverride("我母亲去世了", Mood.HAPPY) shouldBe false
             }
         }
 

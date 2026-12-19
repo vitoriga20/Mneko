@@ -26,20 +26,18 @@ class EmotionEngine(
         terminal: String,
     ): EmotionResult {
         val text = sentence.trim()
-        // 转述句的情绪属于别人，整句不参与判定。
-        if (preprocessor.isQuoted(text)) return EmotionResult(Emotion.NEUTRAL, 0.0, 0.0)
-        // 匹配用视图会屏蔽“麻烦”这类含情绪字的固定表达，偏移量与原文一致。
+        if (preprocessor.shouldSuppressAutoAppend(text)) return EmotionResult(Emotion.NEUTRAL, 0.0, 0.0)
         val matched = preprocessor.maskForMatch(text)
         val scores = linkedMapOf<Mood, Double>()
         Mood.entries.forEach { scores[it] = 0.0 }
         var intensityExtra = 0.0
+        var semanticEvidence = false
 
-        // 1. 句末标点
-        if (terminal.any { it == '？' || it == '?' }) add(scores, Mood.SURPRISED, weights.questionPunct)
-        if (terminal.any { it == '！' || it == '!' }) add(scores, Mood.HAPPY, weights.exclamationPunct)
-        if (terminal.contains('…')) add(scores, Mood.SPEECHLESS, weights.ellipsisPunct)
-        if (terminal.any { it == '～' || it == '~' }) add(scores, Mood.CUTE, weights.tildePunct)
+        // 标点只加强已有语义，不单独制造开心、惊讶或可爱。
         val exclamations = terminal.count { it == '！' || it == '!' }
+        if (exclamations > 0) intensityExtra += weights.exclamationPunct
+        if (terminal.contains('…')) intensityExtra += weights.ellipsisPunct
+        if (terminal.any { it == '～' || it == '~' }) intensityExtra += weights.tildePunct
         if (exclamations > 1) {
             intensityExtra +=
                 min(
@@ -48,16 +46,18 @@ class EmotionEngine(
                 )
         }
 
-        // 2. 语气词
         val hasInterjection = config.interjections.any { text.contains(it) }
-        if (hasInterjection) add(scores, Mood.CUTE, weights.interjection)
+        if (hasInterjection) intensityExtra += weights.interjection
 
-        // 3. 情绪词典（否定按词条就近生效，不再整句连坐）
+        // 词典采用最长匹配；否定词只影响命中的词条。
         for (entry in config.lexicon) {
-            val word = entry.words.firstOrNull { matched.contains(it) } ?: continue
+            val word = entry.words.asSequence()
+                .filter { matched.contains(it) }
+                .maxByOrNull { it.length } ?: continue
             val mood = resolveMood(entry) ?: continue
             val index = matched.indexOf(word)
             val value = if (preprocessor.isNegatedAt(matched, index)) -entry.weight else entry.weight
+            if (value > 0.0) semanticEvidence = true
             add(scores, mood, value)
         }
 
@@ -65,22 +65,29 @@ class EmotionEngine(
         val intensified = config.intensifiers.any { text.contains(it) }
         if (intensified) intensityExtra += weights.intensifierIntensity
 
-        // 6. 句长
+        // 6. 句长只影响强度，不凭短句语气词制造 cute。
         val length = text.codePointCount(0, text.length)
         if (hasInterjection && length in 1..weights.shortSentenceMax) {
-            add(scores, Mood.CUTE, weights.shortSentenceCuteBonus)
+            intensityExtra += weights.shortSentenceCuteBonus
         }
         val longFactor =
             if (length >= weights.longSentenceChars) weights.longSentenceConfidenceFactor else 1.0
 
-        // 7. 英文/符号
+        // 7. 英文表达；纯标点（例如 !!!、???）不算语义证据。
         for (entry in config.englishPatterns) {
-            if (entry.words.none { matched.contains(it) }) continue
+            val word = entry.words.asSequence()
+                .filter { matched.contains(it) }
+                .maxByOrNull { it.length } ?: continue
+            if (word.none { it.isLetterOrDigit() }) continue
             val mood = resolveMood(entry) ?: continue
             add(scores, mood, entry.weight)
+            if (entry.weight > 0.0) semanticEvidence = true
         }
 
-        // 9. 场景/话题词
+        // 没有明确语义证据时，标点、语气词和场景词都不能触发颜文字。
+        if (!semanticEvidence) return EmotionResult(Emotion.NEUTRAL, 0.0, 0.0)
+
+        // 9. 场景/话题词只在已有情绪语义时提供辅助，不单独决定情绪。
         for (entry in config.topicWords) {
             if (entry.words.none { matched.contains(it) }) continue
             val mood = resolveMood(entry) ?: continue

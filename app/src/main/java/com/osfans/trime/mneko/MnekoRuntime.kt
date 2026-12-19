@@ -10,6 +10,7 @@ import android.os.Looper
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import com.osfans.trime.mneko.emotion.EmotionModel
+import com.osfans.trime.mneko.emotion.Mood
 import java.util.concurrent.atomic.AtomicInteger
 import timber.log.Timber
 
@@ -39,6 +40,7 @@ class MnekoRuntime(
     private val session = InputSession()
     private var connection: InputConnection? = null
     private var editorSuspended = false
+    private var hasSelection = false
     private var voiceSnapshot: EditorSnapshot? = null
 
     /** 上一次上报过的目标包名：只在切换应用时写一次历史，避免每次唤起都落盘。 */
@@ -153,6 +155,7 @@ class MnekoRuntime(
 
     fun onEditorStarted(info: EditorInfo) {
         invalidate()
+        hasSelection = false
         editorSuspended = false
         committer?.onEditorStarted()
         buildContext(info)
@@ -165,6 +168,7 @@ class MnekoRuntime(
 
     fun onEditorFinished() {
         invalidate()
+        hasSelection = false
         committer?.onEditorFinished()
     }
 
@@ -175,8 +179,13 @@ class MnekoRuntime(
     }
 
     fun onSelectionChanged(start: Int, end: Int) {
+        hasSelection = start != end
+        if (hasSelection) {
+            invalidate()
+            return
+        }
         val expected = session.pending?.snapshot ?: voiceSnapshot ?: return
-        if (start != end || start != expected.cursor) invalidate()
+        if (start != expected.cursor) invalidate()
     }
 
     private fun editor(): AndroidCommitSink? {
@@ -212,6 +221,22 @@ class MnekoRuntime(
             active.confirm(MnekoTrigger.ENTER, sink, task.snapshot)
             if (active.suspended) editorSuspended = true
         }.onFailure { debugLog("confirmation skipped") }
+    }
+
+    fun previewMood(): Mood? {
+        if (hasSelection) return null
+        val cfg = config?.takeIf { it.enabled } ?: return null
+        val sink = editor() ?: return null
+        val snapshot = runCatching { sink.read(cfg.maxScanChars) }.getOrNull() ?: return null
+        return committer?.previewMood(snapshot.before)
+    }
+
+    fun setMoodOverride(mood: Mood): Boolean {
+        if (hasSelection) return false
+        val cfg = config?.takeIf { it.enabled } ?: return false
+        val sink = editor() ?: return false
+        val snapshot = runCatching { sink.read(cfg.maxScanChars) }.getOrNull() ?: return false
+        return committer?.setMoodOverride(snapshot.before, mood) == true
     }
 
     fun voiceConfig(): VoiceConfig? = config?.voice?.takeIf { it.enabled }

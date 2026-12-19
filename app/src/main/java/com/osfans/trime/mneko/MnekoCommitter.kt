@@ -10,6 +10,7 @@ import com.osfans.trime.mneko.emotion.EmotionFusion
 import com.osfans.trime.mneko.emotion.EmotionModel
 import com.osfans.trime.mneko.emotion.EmotionPreprocessor
 import com.osfans.trime.mneko.emotion.EmotionResult
+import com.osfans.trime.mneko.emotion.EmotionSource
 import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.ContextGate
 import com.osfans.trime.mneko.gate.GateReason
@@ -189,12 +190,13 @@ class MnekoCommitter(
     }
 
     private fun resolveMood(emotion: EmotionResult): Mood =
-        if (emotion.label == Emotion.NEUTRAL ||
-            emotion.confidence < config.emotion.kaomojiMinConfidence
-        ) {
-            Mood.NEUTRAL
-        } else {
-            emotion.mood
+        when {
+            emotion.label == Emotion.NEUTRAL -> Mood.NEUTRAL
+            emotion.source == EmotionSource.MODEL -> emotion.mood
+            emotion.confidence >= config.emotion.kaomojiMinConfidence -> emotion.mood
+            emotion.confidence >= config.emotion.neutralMaxConfidence ->
+                Mood.fromConfig(emotion.label.configName) ?: emotion.mood
+            else -> Mood.NEUTRAL
         }
 
     private companion object {

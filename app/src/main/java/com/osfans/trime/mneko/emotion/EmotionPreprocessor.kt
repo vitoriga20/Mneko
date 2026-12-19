@@ -55,6 +55,12 @@ class EmotionPreprocessor(config: EmotionConfig) {
         val from = (wordStart - scope - 4).coerceAtLeast(0)
         if (from >= wordStart) return false
         var prefix = text.substring(from, wordStart)
+        val clauseBoundaries = listOf("但是", "不过", "可是", "然而", "而是", "只是", "但", "却")
+        val boundary = clauseBoundaries
+            .map { it to prefix.lastIndexOf(it) }
+            .filter { it.second >= 0 }
+            .maxByOrNull { it.second }
+        if (boundary != null) prefix = prefix.substring(boundary.second + boundary.first.length)
         for (phrase in exclusions) {
             if (prefix.contains(phrase)) prefix = prefix.replace(phrase, MASK.repeat(phrase.length))
         }

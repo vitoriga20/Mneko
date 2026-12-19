@@ -104,6 +104,7 @@ data class EmotionConfig(
     val weights: EmotionWeights,
     val interjections: List<String>,
     val lexicon: List<LexiconEntry>,
+    @SerialName("prompt_only_words") val promptOnlyWords: List<String> = emptyList(),
     val intensifiers: List<String>,
     /** 否定与转述的共享前置层参数。 */
     val modifiers: EmotionModifierConfig,

@@ -55,6 +55,7 @@ import com.osfans.trime.ime.keyboard.InputFeedbackManager
 import com.osfans.trime.mneko.InputSource
 import com.osfans.trime.mneko.MnekoRuntime
 import com.osfans.trime.mneko.MnekoVoiceEngine
+import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.mneko.gate.protectedInputReason
 import com.osfans.trime.receiver.RimeIntentReceiver
 import com.osfans.trime.util.any
@@ -517,6 +518,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             candidatesEnd,
         )
         mneko.onSelectionChanged(newSelStart, newSelEnd)
+        updateMnekoMoodPreview()
         cursorUpdateIndex += 1
         handleCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd, cursorUpdateIndex)
         inputView?.updateSelection(newSelStart, newSelEnd)
@@ -718,7 +720,23 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         lastCommittedText = if (useText) text else ""
         composingText = ""
         if (useText) InputFeedbackManager.textCommitSpeak(text)
-        if (accepted) mneko.onTextCommitted(text, source) else mneko.invalidate()
+        if (accepted) {
+            mneko.onTextCommitted(text, source)
+            updateMnekoMoodPreview()
+        } else {
+            mneko.invalidate()
+            inputView?.tools?.updateMoodPreview(null)
+        }
+    }
+
+    fun setMnekoMoodOverride(mood: Mood?): Boolean {
+        val accepted = mneko.setMoodOverride(mood)
+        if (accepted) updateMnekoMoodPreview()
+        return accepted
+    }
+
+    private fun updateMnekoMoodPreview() {
+        inputView?.tools?.updateMoodPreview(mneko.previewMood())
     }
 
     /**

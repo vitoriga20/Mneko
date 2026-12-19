@@ -65,7 +65,7 @@ class MnekoCommitter(
     private var expectedCursorLength: Int = UNKNOWN_LENGTH
 
     private var pending = false
-    private var manualMoodOverride: Pair<String, Mood>? = null
+    private var manualMoodOverride: Pair<String, Mood?>? = null
     var suspended = false
         private set
 
@@ -101,7 +101,7 @@ class MnekoCommitter(
         return resolveMood(emotion).takeUnless { it.isNeutral }
     }
 
-    fun setMoodOverride(beforeCursor: String, mood: Mood): Boolean {
+    fun setMoodOverride(beforeCursor: String, mood: Mood?): Boolean {
         val extracted = tracker.extract(beforeCursor) ?: return false
         val sentence = tracker.normalize(extracted.sentence)
         if (sentence.isBlank() || preprocessor.shouldSuppressAutoAppend(sentence)) return false
@@ -157,16 +157,31 @@ class MnekoCommitter(
 
         val manual = manualMoodOverride?.takeIf { it.first == normalized }
         manualMoodOverride = null
-        val start = clock()
-        val rules = emotionEngine.evaluate(normalized, extracted.terminal)
-        val emotion = emotionFusion.evaluate(normalized, rules)
-        val elapsed = clock() - start
-        val budget = if (emotionFusion.usesModel) EmotionEngine.MODEL_BUDGET_MS else EmotionEngine.BUDGET_MS
-        val mood =
-            manual?.second
-                ?: if (EmotionEngine.budgetExceeded(elapsed, budget)) Mood.NEUTRAL else resolveMood(emotion)
+        if (manual != null && manual.second == null) return MnekoOutcome(false, GateReason.USER_SKIPPED)
 
-        val kaomoji = if (mood.isNeutral) "" else selector.select(mood) ?: ""
+        val mood =
+            if (manual != null) {
+                manual.second ?: return MnekoOutcome(false, GateReason.USER_SKIPPED)
+            } else {
+                val start = clock()
+                val rules = emotionEngine.evaluate(normalized, extracted.terminal)
+                val emotion = emotionFusion.evaluate(normalized, rules)
+                val elapsed = clock() - start
+                val budget = if (emotionFusion.usesModel) EmotionEngine.MODEL_BUDGET_MS else EmotionEngine.BUDGET_MS
+                if (EmotionEngine.budgetExceeded(elapsed, budget)) {
+                    return MnekoOutcome(false, GateReason.TIME_BUDGET)
+                }
+                if (preprocessor.requiresUserConfirmation(normalized)) {
+                    return MnekoOutcome(false, GateReason.NEEDS_CONFIRMATION)
+                }
+                if (emotion.confidence < config.emotion.kaomojiMinConfidence) {
+                    return MnekoOutcome(false, GateReason.LOW_CONFIDENCE)
+                }
+                resolveMood(emotion).takeUnless { it.isNeutral }
+                    ?: return MnekoOutcome(false, GateReason.NO_EMOTION)
+            }
+
+        val kaomoji = selector.select(mood) ?: ""
 
         val meowCore =
             if (kaomoji.isEmpty()) {

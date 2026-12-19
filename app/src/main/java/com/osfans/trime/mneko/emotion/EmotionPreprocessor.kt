@@ -27,6 +27,8 @@ class EmotionPreprocessor(config: EmotionConfig) {
     private val scope = modifiers.negationScopeChars
     private val subjectScope = safety.subjectScopeChars
 
+    private val promptOnlyWords = config.promptOnlyWords.filter { it.isNotEmpty() }
+
     private val emotionWords =
         config.lexicon.flatMap { it.words }
             .filter { it.isNotEmpty() }
@@ -49,6 +51,9 @@ class EmotionPreprocessor(config: EmotionConfig) {
     }
 
     fun isQuoted(sentence: String): Boolean = quoteMarkers.any { sentence.contains(it) }
+
+    /** 语义可作为猫猫提示，但仅凭这类词不自动改写用户要发送的文字。 */
+    fun requiresUserConfirmation(sentence: String): Boolean = promptOnlyWords.any { sentence.contains(it) }
 
     fun isNegatedAt(text: String, wordStart: Int): Boolean {
         if (wordStart <= 0) return false

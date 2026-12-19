@@ -289,15 +289,19 @@ class MnekoCommitterTest :
                 outcome.applied shouldBe true
                 text shouldBe "我好开心啊喵 (＾▽＾)"
             }
-            Then("天气抱怨识别为无奈") {
-                val (text, outcome) = confirm("今天太阳好大，要晒死我了")
-                outcome.applied shouldBe true
-                text.contains("￣▽￣") shouldBe true
+            Then("模糊天气表达只显示候选，不自动追加") {
+                val sentence = "今天太阳好大，要晒死我了"
+                val (text, outcome) = confirm(sentence)
+                text shouldBe sentence
+                outcome.applied shouldBe false
+                outcome.reason shouldBe GateReason.NEEDS_CONFIRMATION
             }
-            Then("普通中性句只保留喵后缀，不随机追加 neutral 表情") {
-                val (text, outcome) = confirm("我今天过生日")
-                outcome.applied shouldBe true
-                text shouldBe "我今天过生日喵"
+            Then("普通中性句保持原文") {
+                val sentence = "我今天过生日"
+                val (text, outcome) = confirm(sentence)
+                text shouldBe sentence
+                outcome.applied shouldBe false
+                outcome.reason shouldBe GateReason.NO_EMOTION
             }
             Then("问句、丧亲内容、反讽和已有表情不做任何追加") {
                 val cases = listOf(
@@ -319,6 +323,7 @@ class MnekoCommitterTest :
             Then("预览只使用当前句，纠正仅对这一句生效") {
                 val committer = TestFixtures.committer(config)
                 committer.previewMood("我好开心啊") shouldBe Mood.HAPPY
+                committer.previewMood("今天太阳好大，要晒死我了") shouldBe Mood.SPEECHLESS
                 committer.setMoodOverride("我好开心啊", Mood.SPEECHLESS) shouldBe true
                 committer.previewMood("我好开心啊") shouldBe Mood.SPEECHLESS
                 committer.onTextCommitted("我好开心啊")
@@ -326,6 +331,25 @@ class MnekoCommitterTest :
                 val outcome = committer.confirm(MnekoTrigger.ENTER, sink)
                 outcome.applied shouldBe true
                 sink.snapshot().contains("￣▽￣") shouldBe true
+            }
+            Then("明确选择情绪可以覆盖低置信提示") {
+                val committer = TestFixtures.committer(config)
+                committer.setMoodOverride("今天太阳好大，要晒死我了", Mood.SPEECHLESS) shouldBe true
+                val sink = FakeTextSink("今天太阳好大，要晒死我了")
+                committer.onTextCommitted("今天太阳好大，要晒死我了")
+                committer.confirm(MnekoTrigger.ENTER, sink).applied shouldBe true
+                sink.snapshot().contains("￣▽￣") shouldBe true
+            }
+            Then("选择不加会保留用户原句") {
+                val committer = TestFixtures.committer(config)
+                val sentence = "我好开心啊"
+                committer.setMoodOverride(sentence, null) shouldBe true
+                val sink = FakeTextSink(sentence)
+                committer.onTextCommitted(sentence)
+                val outcome = committer.confirm(MnekoTrigger.ENTER, sink)
+                sink.snapshot() shouldBe sentence
+                outcome.applied shouldBe false
+                outcome.reason shouldBe GateReason.USER_SKIPPED
             }
             Then("敏感内容不能通过手动纠正绕过安全闸门") {
                 val committer = TestFixtures.committer(config)

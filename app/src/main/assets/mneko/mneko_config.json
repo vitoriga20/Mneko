@@ -35,6 +35,7 @@
   "emotion": {
     "kaomoji_min_confidence": 0.6,
     "neutral_max_confidence": 0.35,
+    "prompt_only_words": ["晒死我了", "晒死", "太晒了", "好晒", "热得受不了", "热死我了", "热疯", "要化了"],
     "weights": {
       "question_punct": 0.6,
       "exclamation_punct": 0.3,

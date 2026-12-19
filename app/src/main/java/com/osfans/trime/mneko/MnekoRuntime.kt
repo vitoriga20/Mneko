@@ -218,7 +218,8 @@ class MnekoRuntime(
         runCatching {
             val sink = editor() ?: return
             val active = committer ?: return
-            active.confirm(MnekoTrigger.ENTER, sink, task.snapshot)
+            val outcome = active.confirm(MnekoTrigger.ENTER, sink, task.snapshot)
+            debugLog("send decision: ${outcome.reason}")
             if (active.suspended) editorSuspended = true
         }.onFailure { debugLog("confirmation skipped") }
     }
@@ -231,7 +232,7 @@ class MnekoRuntime(
         return committer?.previewMood(snapshot.before)
     }
 
-    fun setMoodOverride(mood: Mood): Boolean {
+    fun setMoodOverride(mood: Mood?): Boolean {
         if (hasSelection) return false
         val cfg = config?.takeIf { it.enabled } ?: return false
         val sink = editor() ?: return false

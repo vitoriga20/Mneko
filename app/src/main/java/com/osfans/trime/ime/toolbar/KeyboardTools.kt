@@ -25,6 +25,7 @@ import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.core.TrimeInputMethodService
+import com.osfans.trime.mneko.emotion.Mood
 import com.osfans.trime.util.AppUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,6 +56,9 @@ internal class KeyboardTools(
     private var work: Job? = null
     private var mic: VoiceButton? = null
     private var recording = false
+    private var moodPreview: Mood? = null
+    private var moodLabelView: TextView? = null
+    private var catControlView: View? = null
     private val names = mapOf(
         "tools" to ("工具箱" to R.drawable.mneko_tool_kit),
         "ime" to ("输入法" to R.drawable.mneko_tool_switch),
@@ -130,6 +134,75 @@ internal class KeyboardTools(
             }
         }
     }
+    private fun catControl(): View {
+        val root = row()
+        val avatar = mascot()
+        avatar.contentDescription = if (cat.getValue()) "关闭喵语" else "开启喵语"
+        avatar.setOnClickListener { open("cat") }
+        root.addView(avatar, LinearLayout.LayoutParams(ime.dp(38), MATCH_PARENT))
+
+        val label = label(moodPreview?.let(::moodName).orEmpty(), 11, accent).apply {
+            background = surface(paper, 11)
+            setPadding(ime.dp(5), ime.dp(3), ime.dp(5), ime.dp(3))
+            visibility = if (moodPreview == null) View.GONE else View.VISIBLE
+            contentDescription = "点按修改猫猫判断的情绪"
+            setOnClickListener { if (moodPreview != null) moodPicker() }
+        }
+        moodLabelView = label
+        root.addView(label, LinearLayout.LayoutParams(ime.dp(44), MATCH_PARENT))
+        catControlView = root
+        return root
+    }
+    private fun moodName(mood: Mood): String = when (mood) {
+        Mood.HAPPY -> "开心"
+        Mood.CUTE -> "可爱"
+        Mood.LOVE -> "喜欢"
+        Mood.SHY -> "害羞"
+        Mood.ANGRY -> "生气"
+        Mood.SAD -> "难过"
+        Mood.FEAR -> "害怕"
+        Mood.PAIN -> "疼痛"
+        Mood.TIRED -> "疲惫"
+        Mood.SPEECHLESS -> "无奈"
+        Mood.SURPRISED -> "惊讶"
+        Mood.NEUTRAL -> "不确定"
+    }
+    fun updateMoodPreview(mood: Mood?) {
+        moodPreview = mood?.takeUnless { it.isNeutral }
+        moodLabelView?.let {
+            it.text = moodPreview?.let(::moodName).orEmpty()
+            it.visibility = if (moodPreview == null) View.GONE else View.VISIBLE
+        }
+        catControlView?.let {
+            (it.layoutParams as? LinearLayout.LayoutParams)?.width =
+                ime.dp(if (moodPreview == null) 44 else 86)
+            it.requestLayout()
+        }
+    }
+    private fun moodPicker() {
+        val mood = moodPreview ?: return
+        val root = sheet("mood", "猫猫猜：${moodName(mood)}")
+        root.cell(label("点选你真正想表达的情绪", 12, accent), 28)
+        Mood.entries.filterNot { it.isNeutral }.chunked(4).forEach { choices ->
+            root.cell(row().apply {
+                choices.forEach { choice ->
+                    cell(button(moodName(choice), 13) {
+                        if (ime.setMnekoMoodOverride(choice)) {
+                            updateMoodPreview(choice)
+                            close()
+                        }
+                    }, gap = 3)
+                }
+                repeat(4 - choices.size) { cell(View(ime)) }
+            }, 38)
+        }
+        root.cell(button("这句不加颜文字", 13) {
+            if (ime.setMnekoMoodOverride(null)) {
+                updateMoodPreview(null)
+                close()
+            }
+        }, 38, 2)
+    }
     private fun icon(id: String): View {
         val (title, res) = names.getValue(id)
         val view = when (id) {
@@ -155,19 +228,24 @@ internal class KeyboardTools(
     fun refresh() {
         toolbar.removeAllViews()
         mic = null
+        moodLabelView = null
+        catControlView = null
         val ids = order.items.toMutableList()
         if (recording && "voice" !in ids) {
             if (order.full) ids.removeAt(ids.indexOfLast { it != "tools" })
             ids.add("voice")
         }
         ids.forEach { id ->
-            val v = if (id == "voice") VoiceButton(ime, ink, accent).also {
-                mic = it
-                it.update(recording, 0f)
-            } else icon(id)
-            if (id == "cat") v.contentDescription = if (cat.getValue()) "关闭喵语" else "开启喵语"
-            v.setOnClickListener { if (toolbar.isShown) open(id) }
-            toolbar.cell(v)
+            val v = when (id) {
+                "voice" -> VoiceButton(ime, ink, accent).also {
+                    mic = it
+                    it.update(recording, 0f)
+                }
+                "cat" -> catControl()
+                else -> icon(id)
+            }
+            if (id != "cat") v.setOnClickListener { if (toolbar.isShown) open(id) }
+            toolbar.cell(v, if (id == "cat") if (moodPreview == null) 44 else 86 else 0)
         }
         if (screen.isNotEmpty()) close()
     }

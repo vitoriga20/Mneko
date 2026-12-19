@@ -3,11 +3,12 @@ package com.osfans.trime.mneko.keyboard
 
 internal class ToolOrder(saved: String?) {
     companion object {
-        val default = listOf("tools", "ime", "cat", "clip", "voice", "hide")
+        private val legacyDefault = listOf("tools", "ime", "cat", "clip", "voice", "hide")
+        val default = listOf("cat", "tools", "clip", "voice", "hide", "ime")
         val available = default + listOf("emoji", "phrases", "write", "trad", "translate", "prefs")
     }
 
-    private val slots = (saved?.split(',') ?: default).filter { it in available }
+    private val slots = (saved?.split(',')?.let { if (it == legacyDefault) default else it } ?: default).filter { it in available }
         .distinct().take(default.size).toMutableList().apply {
             if ("tools" !in this) {
                 if (size == default.size) removeAt(lastIndex)

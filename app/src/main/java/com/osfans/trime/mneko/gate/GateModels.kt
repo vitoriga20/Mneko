@@ -29,6 +29,11 @@ enum class GateReason {
     DUPLICATE,
     INJECT_FAILED,
     SUPPRESSED_CONTENT,
+    NO_EMOTION,
+    LOW_CONFIDENCE,
+    NEEDS_CONFIRMATION,
+    TIME_BUDGET,
+    USER_SKIPPED,
 }
 
 data class GateResult(

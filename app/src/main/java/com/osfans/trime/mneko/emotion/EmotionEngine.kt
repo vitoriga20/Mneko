@@ -34,6 +34,7 @@ class EmotionEngine(
         Mood.entries.forEach { scores[it] = 0.0 }
         var intensityExtra = 0.0
         var semanticEvidence = false
+        val lexiconEvidence = mutableSetOf<Emotion>()
 
         // 标点只增强已有语义，不单独决定情绪类别。
         if (terminal.any { it == '？' || it == '?' }) intensityExtra += weights.questionPunct
@@ -61,7 +62,10 @@ class EmotionEngine(
             val mood = resolveMood(entry) ?: continue
             val index = matched.indexOf(word)
             val value = if (preprocessor.isNegatedAt(matched, index)) -entry.weight else entry.weight
-            if (value > 0.0) semanticEvidence = true
+            if (value > 0.0) {
+                semanticEvidence = true
+                lexiconEvidence += mood.parent
+            }
             add(scores, mood, value)
         }
 
@@ -92,6 +96,8 @@ class EmotionEngine(
         for (entry in config.topicWords) {
             if (entry.words.none { matched.contains(it) }) continue
             val mood = resolveMood(entry) ?: continue
+            // 同一粗情绪已有明确词典证据时，不再重复叠加重叠的话题词权重。
+            if (mood.parent in lexiconEvidence) continue
             add(scores, mood, entry.weight)
             if (entry.weight > 0.0) semanticEvidence = true
         }
